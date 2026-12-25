@@ -628,11 +628,6 @@
         <div class="year-badge">2027</div>
         <div class="subtitle">Ethereal Particle Transfer</div>
       </div>
-      <div class="meta-strip">
-        <span class="meta-pill" id="particle-count-pill">173,000 PARTICLES</span>
-        <span class="meta-pill cyan" id="fps-pill">60 FPS</span>
-        <span class="meta-pill" id="mode-pill">2027 MONUMENT</span>
-      </div>
     </div>
 
     <!-- Top Right -->
@@ -677,9 +672,6 @@
         <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-lbl">SEC</span></div>
       </div>
       <span class="cd-celebrate-text">✦ HAPPY NEW YEAR 2027 ✦</span>
-      <button class="cd-test-btn" id="cd-test-btn" title="Preview the 10-second 3D particle countdown & midnight 2027 celebration (Press T)">
-        ⏱ Test 10s
-      </button>
     </div>
 
     <!-- Bottom Formation Dock -->
@@ -819,6 +811,7 @@
     }
 
     function updateParticleCounter() {
+      if (!particleCountPill) return;
       const total = MORPH_COUNT + FIREWORK_COUNT + SPARKLER_COUNT + AMBIENT_COUNT;
       particleCountPill.textContent = `${total.toLocaleString()} PARTICLES`;
     }
@@ -1881,7 +1874,7 @@
         btn.classList.toggle('active', Number(btn.dataset.scene) === idx);
       });
       const meta = SCENE_META[idx];
-      modePill.textContent = meta.name.toUpperCase();
+      if (modePill) modePill.textContent = meta.name.toUpperCase();
       showBanner(meta.kicker, meta.name);
       audio.playTransferChime();
 
@@ -3158,7 +3151,7 @@
       countdownState.inFinalTen = false;
       cdBar.classList.remove('urgent');
       cdBar.classList.add('celebrating');
-      cdTestBtn.textContent = countdownState.testMode ? '↺ Live Clock' : '⏱ Replay 10s';
+      if (cdTestBtn) cdTestBtn.textContent = countdownState.testMode ? '↺ Live Clock' : '⏱ Replay 10s';
 
       // 1. Massive Dual Supernova Shockwave + Explosive Morph into 2027 Monument!
       state.shockwaveTime = state.time;
@@ -3172,7 +3165,7 @@
       document.querySelectorAll('.scene-btn').forEach(btn => {
         btn.classList.toggle('active', Number(btn.dataset.scene) === 0);
       });
-      modePill.textContent = 'HAPPY NEW YEAR 2027';
+      if (modePill) modePill.textContent = 'HAPPY NEW YEAR 2027';
       audio.playTransferChime();
 
       // Golden sparkler fountain explosion from center
@@ -3225,8 +3218,8 @@
         countdownState.lastShownDigit = -1;
         state.morphDuration = 2.35;
         cdBar.classList.remove('celebrating', 'urgent');
-        cdTestBtn.textContent = '⏱ Test 10s';
-        modePill.textContent = SCENE_META[state.targetScene].name.toUpperCase();
+        if (cdTestBtn) cdTestBtn.textContent = '⏱ Test 10s';
+        if (modePill) modePill.textContent = SCENE_META[state.targetScene].name.toUpperCase();
         return;
       }
       countdownState.testMode = true;
@@ -3236,25 +3229,27 @@
       countdownState.testEndMs = Date.now() + 10400; // 10..1 -> Midnight 2027!
       cdBar.classList.remove('celebrating');
       cdBar.classList.add('urgent');
-      cdTestBtn.textContent = '✕ Cancel';
+      if (cdTestBtn) cdTestBtn.textContent = '✕ Cancel';
       state.autoTimer = 0;
       showToast('10-second preview to Midnight 2027 started!', 2400);
     }
 
-    cdTestBtn.addEventListener('click', () => {
-      if (countdownState.testMode && !countdownState.celebrated) {
-        countdownState.testMode = false;
-        countdownState.inFinalTen = false;
-        countdownState.lastShownDigit = -1;
-        state.morphDuration = 2.35;
-        state.targetScale = 1.0;
-        cdBar.classList.remove('urgent', 'celebrating');
-        cdTestBtn.textContent = '⏱ Test 10s';
-        morphToCustomFormation(formations[state.targetScene], 1.4);
-      } else {
-        startTestCountdown();
-      }
-    });
+    if (cdTestBtn) {
+      cdTestBtn.addEventListener('click', () => {
+        if (countdownState.testMode && !countdownState.celebrated) {
+          countdownState.testMode = false;
+          countdownState.inFinalTen = false;
+          countdownState.lastShownDigit = -1;
+          state.morphDuration = 2.35;
+          state.targetScale = 1.0;
+          cdBar.classList.remove('urgent', 'celebrating');
+          cdTestBtn.textContent = '⏱ Test 10s';
+          morphToCustomFormation(formations[state.targetScene], 1.4);
+        } else {
+          startTestCountdown();
+        }
+      });
+    }
 
     function pad2(n) {
       return String(Math.max(0, Math.floor(n))).padStart(2, '0');
@@ -3308,7 +3303,7 @@
           morphToCustomFormation(countdownState.digitCache[key], 0.56, theme.dir);
           triggerSecondSpecialEffect(totalSec);
           audio.playCountdownTick(totalSec);
-          modePill.textContent = `COUNTDOWN · ${totalSec}`;
+          if (modePill) modePill.textContent = `COUNTDOWN · ${totalSec}`;
         }
       } else if (!countdownState.testMode) {
         countdownState.inFinalTen = false;
@@ -3369,7 +3364,7 @@
       fpsFrames++;
       fpsAccum += dt;
       if (fpsAccum >= 0.5) {
-        fpsPill.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
+        if (fpsPill) fpsPill.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
         fpsFrames = 0;
         fpsAccum = 0;
       }
