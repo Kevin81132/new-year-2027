@@ -832,7 +832,7 @@
       prefetch() {
         const files = ['boom1', 'boom2', 'boom3', 'boom4', 'crackle', 'whistle'];
         files.forEach((name) => {
-          fetch(`./sounds/${name}.mp3`)
+          fetch(`./sounds/${name}.mp3?v=3`)
             .then(r => r.ok ? r.arrayBuffer() : null)
             .then(arr => {
               if (!arr) return;
