@@ -707,7 +707,7 @@
         <div><span>Pinch → Release:</span> Detonate Firework</div>
         <div><span>Fist → Open:</span> 2027 Supernova</div>
         <div><span>1 Finger:</span> Sparkler Wand &nbsp;|&nbsp; <span>✌️:</span> 2027</div>
-        <div><span>2 Hands:</span> Scale Universe / Clap Finale</div>
+        <div><span>2 Hands:</span> Clap for Grand Finale</div>
       </div>
     </div>
   </div>
@@ -2553,10 +2553,9 @@
         }
       }
 
-      // BIMANUAL TWO-HAND MAGIC: Scale universe + Clap for Grand Finale!
+      // BIMANUAL TWO-HAND MAGIC: Clap for Grand Finale!
       if (state.handsCount === 2) {
         const d = state.hands[0].pos.distanceTo(state.hands[1].pos);
-        state.targetScale = THREE.MathUtils.clamp(d / 24.0, 0.62, 1.68);
         if (state.prevTwoHandDist > 16.0 && d < 7.5 && nowMs - state.lastClapAt > 2000) {
           state.lastClapAt = nowMs;
           state.shockwaveTime = state.time;
@@ -2565,9 +2564,8 @@
           triggerFinaleBarrage();
         }
         state.prevTwoHandDist = d;
-        gestureLabel.textContent = '2 HANDS · SCALE / CLAP';
+        gestureLabel.textContent = '2 HANDS · CLAP FINALE';
       } else if (state.handsCount === 1) {
-        state.targetScale = 1.0;
         const g = state.hands[0].gesture;
         const labels = {
           OPEN: 'OPEN PALM · FIELD',
@@ -2578,7 +2576,6 @@
         };
         gestureLabel.textContent = labels[g] || 'TRACKING HAND';
       } else {
-        state.targetScale = 1.0;
         gestureLabel.textContent = 'SHOW HAND TO CAMERA';
       }
     }

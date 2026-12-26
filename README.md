@@ -18,7 +18,7 @@ An interactive WebGL particle celebration for New Year 2027 combining **173,000+
   - **Fist → Open Palm:** Implode core and unleash a 2027 Supernova shockwave
   - **1 Finger (Point):** Continuous 3D sparkler wand
   - **2 Fingers (Peace ✌️):** Instant return to 2027 Monument / Finale Barrage
-  - **Two Hands:** Scale the universe or clap for a Grand Finale Barrage
+  - **Two Hands:** Clap for a Grand Finale Barrage
 
 ## Run Locally
 Webcam hand tracking requires `localhost` or `https://`:
