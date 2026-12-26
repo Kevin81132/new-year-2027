@@ -780,6 +780,7 @@
       lastClapAt: 0,
       lastPeaceAt: 0,
       prevTwoHandDist: 0,
+      twoHandHistory: [],
       chromaBoost: 0
     };
 
@@ -2553,30 +2554,71 @@
         }
       }
 
-      // BIMANUAL TWO-HAND MAGIC: Clap for Grand Finale!
+      // BIMANUAL TWO-HAND MAGIC: Responsive Clap Detection for Grand Finale!
       if (state.handsCount === 2) {
-        const d = state.hands[0].pos.distanceTo(state.hands[1].pos);
-        if (state.prevTwoHandDist > 16.0 && d < 7.5 && nowMs - state.lastClapAt > 2000) {
+        const lm0 = detected[0];
+        const lm1 = detected[1];
+        const p0 = { x: (lm0[0].x + lm0[9].x) * 0.5, y: (lm0[0].y + lm0[9].y) * 0.5 };
+        const p1 = { x: (lm1[0].x + lm1[9].x) * 0.5, y: (lm1[0].y + lm1[9].y) * 0.5 };
+        const rawDist = dist2D(p0, p1);
+
+        state.twoHandHistory.push({ d: rawDist, t: nowMs });
+        while (state.twoHandHistory.length > 0 && nowMs - state.twoHandHistory[0].t > 550) {
+          state.twoHandHistory.shift();
+        }
+        let maxRecentDist = rawDist;
+        for (let k = 0; k < state.twoHandHistory.length; k++) {
+          if (state.twoHandHistory[k].d > maxRecentDist) maxRecentDist = state.twoHandHistory[k].d;
+        }
+
+        // Fire clap when hands come close (<0.21) after being apart (>0.26) within the last 550ms
+        const closedEnough = rawDist < 0.21 && (maxRecentDist - rawDist) > 0.08 && maxRecentDist > 0.26;
+        if (closedEnough && nowMs - state.lastClapAt > 1300) {
           state.lastClapAt = nowMs;
+          state.twoHandHistory.length = 0;
           state.shockwaveTime = state.time;
           state.shockwaveOrigin.addVectors(state.hands[0].pos, state.hands[1].pos).multiplyScalar(0.5);
+          emitSparkler(state.shockwaveOrigin.x, state.shockwaveOrigin.y, state.shockwaveOrigin.z, 0, 8, 0, 70, 'gold');
           triggerTransfer(state.targetScene + 1, new THREE.Vector3(0, 1, 0));
           triggerFinaleBarrage();
         }
-        state.prevTwoHandDist = d;
+        state.prevTwoHandDist = rawDist;
         gestureLabel.textContent = '2 HANDS · CLAP FINALE';
-      } else if (state.handsCount === 1) {
-        const g = state.hands[0].gesture;
-        const labels = {
-          OPEN: 'OPEN PALM · FIELD',
-          PINCH: 'PINCH · CHARGE FIREWORK',
-          FIST: 'FIST · IMPLODE CORE',
-          POINT: 'POINT · SPARKLER WAND',
-          PEACE: 'PEACE · 2027 SALUTE'
-        };
-        gestureLabel.textContent = labels[g] || 'TRACKING HAND';
       } else {
-        gestureLabel.textContent = 'SHOW HAND TO CAMERA';
+        // Also catch claps where hands briefly overlap/occlude into 1 detected hand right on impact!
+        if (state.handsCount === 1 && state.twoHandHistory.length >= 2 && nowMs - state.lastClapAt > 1300) {
+          const lastEntry = state.twoHandHistory[state.twoHandHistory.length - 1];
+          let maxRecentDist = 0;
+          for (let k = 0; k < state.twoHandHistory.length; k++) {
+            if (state.twoHandHistory[k].d > maxRecentDist) maxRecentDist = state.twoHandHistory[k].d;
+          }
+          if (nowMs - lastEntry.t < 200 && lastEntry.d < 0.25 && maxRecentDist > 0.30 && (maxRecentDist - lastEntry.d) > 0.08) {
+            state.lastClapAt = nowMs;
+            state.twoHandHistory.length = 0;
+            state.shockwaveTime = state.time;
+            state.shockwaveOrigin.copy(state.hands[0].pos);
+            emitSparkler(state.shockwaveOrigin.x, state.shockwaveOrigin.y, state.shockwaveOrigin.z, 0, 8, 0, 70, 'gold');
+            triggerTransfer(state.targetScene + 1, new THREE.Vector3(0, 1, 0));
+            triggerFinaleBarrage();
+          }
+        }
+        while (state.twoHandHistory.length > 0 && nowMs - state.twoHandHistory[0].t > 350) {
+          state.twoHandHistory.shift();
+        }
+
+        if (state.handsCount === 1) {
+          const g = state.hands[0].gesture;
+          const labels = {
+            OPEN: 'OPEN PALM · FIELD',
+            PINCH: 'PINCH · CHARGE FIREWORK',
+            FIST: 'FIST · IMPLODE CORE',
+            POINT: 'POINT · SPARKLER WAND',
+            PEACE: 'PEACE · 2027 SALUTE'
+          };
+          gestureLabel.textContent = labels[g] || 'TRACKING HAND';
+        } else {
+          gestureLabel.textContent = 'SHOW HAND TO CAMERA';
+        }
       }
     }
 
