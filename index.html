@@ -829,6 +829,66 @@
       activeBooms: 0,
       lastBoomAt: 0,
       lastLaunchAt: 0,
+      bgmTimer: null,
+      bgmStep: 0,
+      startBGM() {
+        if (this.bgmTimer || !this.ctx || !this.master) return;
+        // Uplifting ethereal New Year chord progression (Fmaj7 -> G6 -> Em7 -> Am9)
+        const chords = [
+          [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
+          [196.00, 246.94, 293.66, 329.63, 587.33], // G6
+          [164.81, 196.00, 246.94, 293.66, 493.88], // Em7
+          [220.00, 261.63, 329.63, 392.00, 659.25]  // Am9
+        ];
+        const playBar = () => {
+          if (!state.soundEnabled || !this.ctx || !this.master) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime;
+          const chord = chords[this.bgmStep % chords.length];
+          this.bgmStep++;
+
+          // Lush warm synth pad swell
+          chord.slice(0, 4).forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            const lp = this.ctx.createBiquadFilter();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            lp.type = 'lowpass';
+            lp.frequency.value = 950;
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(idx === 0 ? 0.036 : 0.022, now + 0.65);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 3.45);
+            osc.connect(lp).connect(g).connect(this.master);
+            osc.start(now);
+            osc.stop(now + 3.5);
+          });
+
+          // Sparkling gentle New Year bell arpeggio
+          const arp = [chord[1] * 2, chord[2] * 2, chord[3] * 2, chord[4] * 2];
+          arp.forEach((freq, idx) => {
+            const t = now + idx * 0.42;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.016, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+            osc.connect(g).connect(this.master);
+            osc.start(t);
+            osc.stop(t + 1.2);
+          });
+        };
+        playBar();
+        this.bgmTimer = setInterval(playBar, 3200);
+      },
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      },
       prefetch() {
         const files = ['boom1', 'boom2', 'boom3', 'boom4', 'crackle', 'whistle'];
         files.forEach((name) => {
@@ -2931,7 +2991,10 @@
       soundBtn.textContent = state.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
       if (state.soundEnabled) {
         audio.init();
+        audio.startBGM();
         audio.playTransferChime();
+      } else {
+        audio.stopBGM();
       }
     });
 
@@ -3506,6 +3569,16 @@
       detonateFirework,
       emitSparkler,
       toggleUI,
+      showCountdownDigit(sec) {
+        const key = `${sec}_${MORPH_COUNT}`;
+        if (!countdownState.digitCache[key]) {
+          countdownState.digitCache[key] = buildCountdownDigit(String(sec), MORPH_COUNT);
+        }
+        const theme = COUNTDOWN_THEMES[sec] || COUNTDOWN_THEMES[1];
+        morphToCustomFormation(countdownState.digitCache[key], 0.42, theme.dir);
+        triggerSecondSpecialEffect(sec);
+      },
+      triggerMidnight2027Celebration,
       stepFrame(fixedDt) {
         const fakeNow = lastTime + fixedDt * 1000;
         renderFrame(fakeNow, fixedDt);
