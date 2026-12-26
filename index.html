@@ -818,54 +818,169 @@
     }
 
     // =========================================================================
-    // PROCEDURAL WEB AUDIO ENGINE (Fireworks + Ethereal Transfer Shimmers)
+    // PROCEDURAL WEB AUDIO ENGINE (Realistic 3D Fireworks + Transfer Shimmers)
     // =========================================================================
     const audio = {
       ctx: null,
+      master: null,
       noiseBuffer: null,
       init() {
         if (this.ctx) return;
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         this.ctx = new AudioCtx();
-        // Pre-bake 2s white noise buffer for realistic firework booms & crackles
+
+        // Master compressor so big multi-shell barrages stay punchy without clipping
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.22;
+        comp.connect(this.ctx.destination);
+        this.master = comp;
+
+        // Pre-bake 2.5s stereo white noise buffer for cracks, rumbles, and crackles
         const sr = this.ctx.sampleRate;
-        this.noiseBuffer = this.ctx.createBuffer(1, sr * 2, sr);
-        const data = this.noiseBuffer.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        this.noiseBuffer = this.ctx.createBuffer(2, Math.floor(sr * 2.5), sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = this.noiseBuffer.getChannelData(ch);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
       },
-      playBoom(intensity = 1.0) {
+      makePanner(xPos = 0) {
+        if (this.ctx.createStereoPanner) {
+          const p = this.ctx.createStereoPanner();
+          p.pan.value = Math.max(-0.85, Math.min(0.85, xPos / 26.0));
+          p.connect(this.master);
+          return p;
+        }
+        return this.master;
+      },
+      playLaunch(xPos = 0) {
         if (!state.soundEnabled) return;
         this.init();
         if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
         const now = this.ctx.currentTime;
+        const dest = this.makePanner(xPos);
 
-        // Deep sub thump
-        const osc = this.ctx.createOscillator();
-        const oscGain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(115 * (0.85 + Math.random() * 0.3), now);
-        osc.frequency.exponentialRampToValueAtTime(24, now + 0.55);
-        oscGain.gain.setValueAtTime(0.22 * intensity, now);
-        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
-        osc.connect(oscGain).connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.7);
-
-        // Filtered noise burst (pyrotechnic air tear + crackle)
+        // Rising airy rocket whoosh
         const src = this.ctx.createBufferSource();
         src.buffer = this.noiseBuffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(650 + Math.random() * 450, now);
-        filter.frequency.exponentialRampToValueAtTime(140, now + 0.9);
-        filter.Q.value = 0.75;
-        const nGain = this.ctx.createGain();
-        nGain.gain.setValueAtTime(0.18 * intensity, now);
-        nGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-        src.connect(filter).connect(nGain).connect(this.ctx.destination);
-        src.start(now);
-        src.stop(now + 1.1);
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(520 + Math.random() * 220, now);
+        bp.frequency.exponentialRampToValueAtTime(1650 + Math.random() * 450, now + 0.55);
+        bp.Q.value = 2.4;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+        src.connect(bp).connect(gain).connect(dest);
+        src.start(now, Math.random() * 0.8);
+        src.stop(now + 0.65);
+      },
+      playBoom(intensity = 1.0, xPos = 0, type = 'chrysanthemum') {
+        if (!state.soundEnabled) return;
+        this.init();
+        if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
+        const now = this.ctx.currentTime;
+        const dest = this.makePanner(xPos);
+        const vol = Math.min(1.3, Math.max(0.4, intensity));
+
+        // 1. SHARP DETONATION CRACK ("PAW!" initial mortar blast)
+        const crackSrc = this.ctx.createBufferSource();
+        crackSrc.buffer = this.noiseBuffer;
+        const crackFilter = this.ctx.createBiquadFilter();
+        crackFilter.type = 'bandpass';
+        crackFilter.frequency.setValueAtTime(1750 + Math.random() * 650, now);
+        crackFilter.frequency.exponentialRampToValueAtTime(340, now + 0.09);
+        crackFilter.Q.value = 0.85;
+        const crackGain = this.ctx.createGain();
+        crackGain.gain.setValueAtTime(0.42 * vol, now);
+        crackGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        crackSrc.connect(crackFilter).connect(crackGain).connect(dest);
+        crackSrc.start(now, Math.random() * 0.5);
+        crackSrc.stop(now + 0.13);
+
+        // 2. DEEP AERIAL CONCUSSION RUMBLE (low-passed open-sky boom)
+        const rumbleSrc = this.ctx.createBufferSource();
+        rumbleSrc.buffer = this.noiseBuffer;
+        const rumbleLP = this.ctx.createBiquadFilter();
+        rumbleLP.type = 'lowpass';
+        rumbleLP.frequency.setValueAtTime(340 + Math.random() * 110, now);
+        rumbleLP.frequency.exponentialRampToValueAtTime(52, now + 1.25);
+        const rumbleGain = this.ctx.createGain();
+        rumbleGain.gain.setValueAtTime(0.001, now);
+        rumbleGain.gain.linearRampToValueAtTime(0.36 * vol, now + 0.012);
+        rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+        rumbleSrc.connect(rumbleLP).connect(rumbleGain).connect(dest);
+        rumbleSrc.start(now, Math.random() * 0.5);
+        rumbleSrc.stop(now + 1.5);
+
+        // Chest-thumping sub punch
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(92 * (0.88 + Math.random() * 0.24), now);
+        sub.frequency.exponentialRampToValueAtTime(24, now + 0.42);
+        subGain.gain.setValueAtTime(0.24 * vol, now);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        sub.connect(subGain).connect(dest);
+        sub.start(now);
+        sub.stop(now + 0.52);
+
+        // 3. DISTANT NIGHT-SKY ECHO ROLL (+0.22s delayed low-mid reflection)
+        const echoTime = now + 0.20 + Math.random() * 0.08;
+        const echoSrc = this.ctx.createBufferSource();
+        echoSrc.buffer = this.noiseBuffer;
+        const echoLP = this.ctx.createBiquadFilter();
+        echoLP.type = 'lowpass';
+        echoLP.frequency.setValueAtTime(190, echoTime);
+        echoLP.frequency.exponentialRampToValueAtTime(48, echoTime + 1.15);
+        const echoGain = this.ctx.createGain();
+        echoGain.gain.setValueAtTime(0.0001, echoTime);
+        echoGain.gain.linearRampToValueAtTime(0.14 * vol, echoTime + 0.06);
+        echoGain.gain.exponentialRampToValueAtTime(0.0001, echoTime + 1.25);
+        echoSrc.connect(echoLP).connect(echoGain).connect(dest);
+        echoSrc.start(echoTime, Math.random() * 0.8);
+        echoSrc.stop(echoTime + 1.3);
+
+        // 4. SPARKLING SIZZLE TAIL (falling glowing embers)
+        const fizzSrc = this.ctx.createBufferSource();
+        fizzSrc.buffer = this.noiseBuffer;
+        const fizzHP = this.ctx.createBiquadFilter();
+        fizzHP.type = 'highpass';
+        fizzHP.frequency.setValueAtTime(3400, now);
+        const fizzGain = this.ctx.createGain();
+        const fizzDur = type === 'willow' ? 2.0 : 1.35;
+        fizzGain.gain.setValueAtTime(0.0001, now + 0.05);
+        fizzGain.gain.linearRampToValueAtTime((type === 'willow' ? 0.065 : 0.042) * vol, now + 0.14);
+        fizzGain.gain.exponentialRampToValueAtTime(0.0001, now + fizzDur);
+        fizzSrc.connect(fizzHP).connect(fizzGain).connect(dest);
+        fizzSrc.start(now + 0.05, Math.random() * 0.4);
+        fizzSrc.stop(now + fizzDur + 0.05);
+
+        // 5. STAGGERED PYROTECHNIC CRACKLES & MICRO-POPS!
+        const popCount = (type === 'crackle' || type === 'starburst') ? 26 : (type === 'willow' ? 20 : 12);
+        const popWindow = type === 'willow' ? 1.55 : 1.15;
+        for (let p = 0; p < popCount; p++) {
+          const pt = now + 0.16 + Math.pow(Math.random(), 0.75) * popWindow;
+          const pSrc = this.ctx.createBufferSource();
+          pSrc.buffer = this.noiseBuffer;
+          const pFilt = this.ctx.createBiquadFilter();
+          pFilt.type = 'bandpass';
+          pFilt.frequency.value = 2600 + Math.random() * 4400;
+          pFilt.Q.value = 1.6 + Math.random() * 2.0;
+          const pGain = this.ctx.createGain();
+          const pAmp = (0.045 + Math.random() * 0.095) * vol;
+          const pLen = 0.009 + Math.random() * 0.018;
+          pGain.gain.setValueAtTime(pAmp, pt);
+          pGain.gain.exponentialRampToValueAtTime(0.0001, pt + pLen);
+          pSrc.connect(pFilt).connect(pGain).connect(dest);
+          pSrc.start(pt, Math.random() * 1.5);
+          pSrc.stop(pt + pLen + 0.01);
+        }
       },
       playTransferChime() {
         if (!state.soundEnabled) return;
@@ -1995,7 +2110,7 @@
       const type = forcedType || types[Math.floor(Math.random() * types.length)];
       const burstCount = Math.floor((type === 'willow' ? 950 : 820) * scale);
 
-      audio.playBoom(Math.min(1.2, 0.65 * scale));
+      audio.playBoom(Math.min(1.25, 0.72 * scale), x, type);
 
       // Blazing center flash cluster
       for (let k = 0; k < 40; k++) {
@@ -2098,6 +2213,7 @@
 
     function launchFireworkRocket(sx, sy, sz, tx, ty, tz, scale = 1.0) {
       const flightTime = 0.72 + Math.random() * 0.38;
+      audio.playLaunch(sx);
       rockets.push({
         x: sx, y: sy, z: sz,
         vx: (tx - sx) / flightTime,
