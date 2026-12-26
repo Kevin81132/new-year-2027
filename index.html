@@ -829,20 +829,6 @@
       activeBooms: 0,
       lastBoomAt: 0,
       lastLaunchAt: 0,
-      bgmAudio: null,
-      startBGM() {
-        if (!this.bgmAudio) {
-          this.bgmAudio = new Audio('./sounds/bgm.mp3');
-          this.bgmAudio.loop = true;
-          this.bgmAudio.volume = 0.28;
-        }
-        this.bgmAudio.play().catch(() => {});
-      },
-      stopBGM() {
-        if (this.bgmAudio) {
-          this.bgmAudio.pause();
-        }
-      },
       prefetch() {
         const files = ['boom1', 'boom2', 'boom3', 'boom4', 'crackle', 'whistle'];
         files.forEach((name) => {
@@ -2945,10 +2931,7 @@
       soundBtn.textContent = state.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
       if (state.soundEnabled) {
         audio.init();
-        audio.startBGM();
         audio.playTransferChime();
-      } else {
-        audio.stopBGM();
       }
     });
 
