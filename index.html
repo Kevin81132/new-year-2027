@@ -818,179 +818,92 @@
     }
 
     // =========================================================================
-    // PROCEDURAL WEB AUDIO ENGINE (Modeled on Real Outdoor Fireworks Acoustics)
+    // REAL SAMPLE-BASED FIREWORK AUDIO ENGINE (MP3 Samples + Transfer Chimes)
     // =========================================================================
     const audio = {
       ctx: null,
       master: null,
-      reverbSend: null,
-      shaper: null,
-      noiseBuffer: null,
-      crackleBuffer: null,
+      buffers: { booms: [], crackle: null, launch: null, whistle: null },
+      loadingPromise: null,
       activeBooms: 0,
       lastBoomAt: 0,
       lastLaunchAt: 0,
       init() {
-        if (this.ctx) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        this.ctx = new AudioCtx();
-        const sr = this.ctx.sampleRate;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
 
-        // Smooth master limiter for clean rapid-fire salvos & spam-clicking
-        const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -7;
-        comp.knee.value = 22;
-        comp.ratio.value = 4.5;
-        comp.attack.value = 0.003;
-        comp.release.value = 0.14;
-        comp.connect(this.ctx.destination);
-        this.master = comp;
-
-        // 1. Outdoor Night-Sky Convolver Reverb (2.5s open-air echo & distant thunder roll)
-        const irLen = Math.floor(sr * 2.5);
-        const irBuf = this.ctx.createBuffer(2, irLen, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const data = irBuf.getChannelData(ch);
-          let lp = 0;
-          for (let i = 0; i < irLen; i++) {
-            const t = i / sr;
-            // Distant outdoor decay: slight early reflection cluster + long dark sky roll
-            const early = (t > 0.055 && t < 0.22) ? 0.55 : 0.0;
-            const env = (Math.exp(-t * 1.85) * 0.75 + Math.exp(-t * 0.72) * 0.25) + early * Math.exp(-t * 8.0);
-            const white = Math.random() * 2 - 1;
-            // Progressively darken reflection over time like real air absorption
-            const cutoff = Math.max(0.035, 0.28 * Math.exp(-t * 1.4));
-            lp += cutoff * (white - lp);
-            data[i] = lp * env * 0.65;
-          }
+          // Gentle master limiter so rapid barrages & spam-clicking stay crystal clear
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -6;
+          comp.knee.value = 20;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.14;
+          comp.connect(this.ctx.destination);
+          this.master = comp;
         }
-        const convolver = this.ctx.createConvolver();
-        convolver.buffer = irBuf;
-        const revGain = this.ctx.createGain();
-        revGain.gain.value = 0.52;
-        convolver.connect(revGain).connect(this.master);
-        this.reverbSend = convolver;
-
-        // 2. Nonlinear Air-Shockwave Saturation Curve (for crisp, dry "KAA-POW!" cracks)
-        const shaper = this.ctx.createWaveShaper();
-        const curve = new Float32Array(1024);
-        for (let i = 0; i < 1024; i++) {
-          const x = (i * 2) / 1024 - 1;
-          curve[i] = Math.tanh(x * 3.2);
-        }
-        shaper.curve = curve;
-        shaper.oversample = '2x';
-        this.shaper = shaper;
-
-        // 3. Pre-bake 3s stereo white noise buffer
-        this.noiseBuffer = this.ctx.createBuffer(2, Math.floor(sr * 3.0), sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const data = this.noiseBuffer.getChannelData(ch);
-          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-        }
-
-        // 4. Pre-bake 4s dry "dragon-egg" firework crackle buffer (sharp snaps, no hiss floor)
-        const cLen = Math.floor(sr * 4.0);
-        this.crackleBuffer = this.ctx.createBuffer(2, cLen, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const out = this.crackleBuffer.getChannelData(ch);
-          for (let p = 0; p < 165; p++) {
-            const pos = Math.floor(Math.random() * (cLen - 512));
-            const snapLen = Math.floor((0.0018 + Math.random() * 0.0055) * sr);
-            const amp = 0.4 + Math.random() * 0.6;
-            for (let k = 0; k < snapLen; k++) {
-              const env = Math.exp(-k / (snapLen * 0.22));
-              out[pos + k] += (Math.random() * 2 - 1) * amp * env;
-            }
-          }
+        if (!this.loadingPromise && this.ctx) {
+          this.loadingPromise = this.loadSamples();
         }
       },
-      makeBus(xPos = 0, wetAmount = 0.45) {
-        const dryNode = this.ctx.createGain();
-        dryNode.gain.value = 1.0;
-        const wetNode = this.ctx.createGain();
-        wetNode.gain.value = wetAmount;
-        wetNode.connect(this.reverbSend);
+      async loadSamples() {
+        const loadOne = async (url) => {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) return null;
+            const arr = await res.arrayBuffer();
+            return await this.ctx.decodeAudioData(arr);
+          } catch (err) {
+            console.warn('Could not load audio sample:', url, err);
+            return null;
+          }
+        };
+        const [b1, b2, b3, b4, crk, lnch, whst] = await Promise.all([
+          loadOne('./sounds/boom1.mp3'),
+          loadOne('./sounds/boom2.mp3'),
+          loadOne('./sounds/boom3.mp3'),
+          loadOne('./sounds/boom4.mp3'),
+          loadOne('./sounds/crackle.mp3'),
+          loadOne('./sounds/launch.mp3'),
+          loadOne('./sounds/whistle.mp3')
+        ]);
+        this.buffers.booms = [b1, b2, b3, b4].filter(Boolean);
+        this.buffers.crackle = crk;
+        this.buffers.launch = lnch;
+        this.buffers.whistle = whst;
+      },
+      playSample(buf, vol = 0.8, xPos = 0, rateMin = 0.92, rateMax = 1.08) {
+        if (!buf || !this.ctx || !this.master) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = rateMin + Math.random() * (rateMax - rateMin);
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = vol;
 
         if (this.ctx.createStereoPanner) {
           const pan = this.ctx.createStereoPanner();
           pan.pan.value = Math.max(-0.85, Math.min(0.85, xPos / 26.0));
-          dryNode.connect(pan);
-          pan.connect(this.master);
+          src.connect(gain).connect(pan).connect(this.master);
         } else {
-          dryNode.connect(this.master);
+          src.connect(gain).connect(this.master);
         }
-
-        const input = this.ctx.createGain();
-        input.connect(dryNode);
-        input.connect(wetNode);
-        return input;
+        src.start(this.ctx.currentTime);
       },
       playLaunch(xPos = 0, duration = 0.62, withWhistle = false) {
         if (!state.soundEnabled) return;
         this.init();
         if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
         const now = this.ctx.currentTime;
-        if (now - this.lastLaunchAt < 0.075) return;
+        if (now - this.lastLaunchAt < 0.085) return;
         this.lastLaunchAt = now;
-        const dest = this.makeBus(xPos, 0.35);
-        const dur = Math.max(0.32, Math.min(1.05, duration));
 
-        // 1. Hollow Mortar-Tube Launch "THOOMP" (authentic tube pop at liftoff)
-        const thump = this.ctx.createOscillator();
-        const thumpGain = this.ctx.createGain();
-        thump.type = 'sine';
-        thump.frequency.setValueAtTime(145 + Math.random() * 28, now);
-        thump.frequency.exponentialRampToValueAtTime(52, now + 0.075);
-        thumpGain.gain.setValueAtTime(0.24, now);
-        thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-        thump.connect(thumpGain).connect(dest);
-        thump.start(now);
-        thump.stop(now + 0.1);
-
-        // 2. Rising Firework Rocket Air Swish ("FWWSSSHHHH...")
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(680 + Math.random() * 220, now);
-        bp.frequency.exponentialRampToValueAtTime(2500 + Math.random() * 550, now + dur * 0.68);
-        bp.frequency.exponentialRampToValueAtTime(1150, now + dur);
-        bp.Q.value = 1.7;
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.18, now + dur * 0.16);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        src.connect(bp).connect(gain).connect(dest);
-        src.start(now, Math.random() * 1.4);
-        src.stop(now + dur + 0.04);
-
-        // 3. Classic Screaming Firework Whistle ("WWEEEE-yoooww!", ~28% of rockets or finale)
-        if (withWhistle || Math.random() < 0.28) {
-          const wOsc = this.ctx.createOscillator();
-          const wLfo = this.ctx.createOscillator();
-          const wLfoGain = this.ctx.createGain();
-          const wGain = this.ctx.createGain();
-          const startHz = 2300 + Math.random() * 650;
-          wOsc.type = 'sine';
-          wOsc.frequency.setValueAtTime(startHz, now + 0.04);
-          wOsc.frequency.exponentialRampToValueAtTime(startHz * 1.12, now + dur * 0.35);
-          wOsc.frequency.exponentialRampToValueAtTime(startHz * 0.52, now + dur * 0.96);
-
-          // Subtle airy flutter vibrato like real whistling shells
-          wLfo.frequency.value = 28 + Math.random() * 12;
-          wLfoGain.gain.value = 42;
-          wLfo.connect(wLfoGain).connect(wOsc.frequency);
-
-          wGain.gain.setValueAtTime(0.0001, now + 0.04);
-          wGain.gain.linearRampToValueAtTime(0.055, now + dur * 0.22);
-          wGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.98);
-          wOsc.connect(wGain).connect(dest);
-          wOsc.start(now + 0.04);
-          wLfo.start(now + 0.04);
-          wOsc.stop(now + dur + 0.02);
-          wLfo.stop(now + dur + 0.02);
+        const useWhistle = (withWhistle || Math.random() < 0.24) && this.buffers.whistle;
+        const buf = useWhistle ? this.buffers.whistle : this.buffers.launch;
+        if (buf) {
+          this.playSample(buf, useWhistle ? 0.42 : 0.55, xPos, 0.94, 1.12);
         }
       },
       playBoom(intensity = 1.0, xPos = 0, type = 'chrysanthemum', zPos = 0) {
@@ -999,84 +912,23 @@
         if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
         const now = this.ctx.currentTime;
 
-        // Spam-safe spacing & dynamic polyphony scaling
-        if (now - this.lastBoomAt < 0.045) return;
+        // Spam-click protection + smooth polyphony scaling
+        if (now - this.lastBoomAt < 0.05) return;
         this.lastBoomAt = now;
 
-        const crowded = this.activeBooms >= 5;
         this.activeBooms++;
-        setTimeout(() => { this.activeBooms = Math.max(0, this.activeBooms - 1); }, 950);
+        setTimeout(() => { this.activeBooms = Math.max(0, this.activeBooms - 1); }, 900);
 
-        // Near vs distant acoustic perspective based on 3D depth (zPos)
-        const distNorm = Math.max(0, Math.min(1, (-zPos + 6) / 22.0));
-        const dest = this.makeBus(xPos, 0.42 + distNorm * 0.45);
-        const polyScale = 1.0 / Math.sqrt(1.0 + (this.activeBooms - 1) * 0.55);
-        const vol = Math.min(1.25, Math.max(0.4, intensity)) * polyScale;
+        const polyScale = 1.0 / Math.sqrt(1.0 + (this.activeBooms - 1) * 0.6);
+        const vol = Math.min(1.1, Math.max(0.45, intensity)) * polyScale * 0.85;
 
-        // 1. DRY, VISCERAL MID-HEAVY "KAA-POW!" SHOCKWAVE CRACK (driven through WaveShaper!)
-        const crackSrc = this.ctx.createBufferSource();
-        crackSrc.buffer = this.noiseBuffer;
-        const crackBP = this.ctx.createBiquadFilter();
-        crackBP.type = 'bandpass';
-        const crackPeak = (1650 - distNorm * 650) + Math.random() * 550;
-        crackBP.frequency.setValueAtTime(crackPeak, now);
-        crackBP.frequency.exponentialRampToValueAtTime(240, now + 0.14);
-        crackBP.Q.value = 0.65;
-        const crackDrive = this.ctx.createGain();
-        crackDrive.gain.setValueAtTime(1.45 * vol, now);
-        crackDrive.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-        const crackOut = this.ctx.createGain();
-        crackOut.gain.value = 0.58;
-        crackSrc.connect(crackBP).connect(crackDrive).connect(this.shaper).connect(crackOut).connect(dest);
-        crackSrc.start(now, Math.random() * 2.0);
-        crackSrc.stop(now + 0.18);
-
-        // 2. OUTDOOR CONCUSSION BOOM & ROLLING VALLEY THUNDER
-        const rumbleSrc = this.ctx.createBufferSource();
-        rumbleSrc.buffer = this.noiseBuffer;
-        const rumbleLP = this.ctx.createBiquadFilter();
-        rumbleLP.type = 'lowpass';
-        rumbleLP.frequency.setValueAtTime(360 + Math.random() * 110, now);
-        rumbleLP.frequency.exponentialRampToValueAtTime(48, now + 1.15);
-        const rumbleGain = this.ctx.createGain();
-        rumbleGain.gain.setValueAtTime(0.001, now);
-        rumbleGain.gain.linearRampToValueAtTime(0.46 * vol, now + 0.008);
-        rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + (crowded ? 0.65 : 1.25));
-        rumbleSrc.connect(rumbleLP).connect(rumbleGain).connect(dest);
-        rumbleSrc.start(now, Math.random() * 1.4);
-        rumbleSrc.stop(now + (crowded ? 0.7 : 1.3));
-
-        // 3. TIGHT CHEST-THUMPING MORTAR PRESSURE WAVE (skipped when crowded)
-        if (!crowded) {
-          const sub = this.ctx.createOscillator();
-          const subGain = this.ctx.createGain();
-          sub.type = 'sine';
-          sub.frequency.setValueAtTime(102 * (0.88 + Math.random() * 0.24), now);
-          sub.frequency.exponentialRampToValueAtTime(28, now + 0.26);
-          subGain.gain.setValueAtTime(0.30 * vol, now);
-          subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-          sub.connect(subGain).connect(dest);
-          sub.start(now);
-          sub.stop(now + 0.35);
+        const booms = this.buffers.booms;
+        if ((type === 'crackle' || type === 'willow') && this.buffers.crackle && Math.random() < 0.55) {
+          this.playSample(this.buffers.crackle, vol * 0.92, xPos, 0.92, 1.08);
+        } else if (booms.length > 0) {
+          const pick = booms[Math.floor(Math.random() * booms.length)];
+          this.playSample(pick, vol, xPos, 0.90, 1.12);
         }
-
-        // 4. DRY DRAGON-EGG CRACKLE SNAPS ECHOING IN THE NIGHT SKY
-        const crkSrc = this.ctx.createBufferSource();
-        crkSrc.buffer = this.crackleBuffer;
-        crkSrc.playbackRate.value = 0.85 + Math.random() * 0.32;
-        const crkBP = this.ctx.createBiquadFilter();
-        crkBP.type = 'bandpass';
-        crkBP.frequency.value = 2600 + Math.random() * 1200;
-        crkBP.Q.value = 0.7;
-        const crkGain = this.ctx.createGain();
-        const crkDur = crowded ? 0.6 : (type === 'willow' ? 1.75 : 1.25);
-        const crkAmp = (type === 'crackle' || type === 'starburst' ? 0.42 : (type === 'willow' ? 0.30 : 0.20)) * vol;
-        crkGain.gain.setValueAtTime(0.0001, now + 0.09);
-        crkGain.gain.linearRampToValueAtTime(crkAmp, now + 0.16);
-        crkGain.gain.exponentialRampToValueAtTime(0.0001, now + crkDur);
-        crkSrc.connect(crkBP).connect(crkGain).connect(dest);
-        crkSrc.start(now + 0.09, Math.random() * 2.0);
-        crkSrc.stop(now + crkDur + 0.05);
       },
       playTransferChime() {
         if (!state.soundEnabled) return;
