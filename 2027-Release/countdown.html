@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><script src="schedule.js?v=36"></script><title>New Year 2027</title>
+<link rel="stylesheet" href="countdown.css?v=36">
+<link rel="stylesheet" href="hands.css"></head><body>
+<div id="canvas-container"><canvas id="sky" aria-label="Interactive particle clock"></canvas></div>
+<div id="hud">
+<header>
+<div class="tools">      <button class="btn primary" id="hand-btn" title="Enable live webcam hand tracking & gesture transfers">
+        <span class="pulse-dot" id="hand-dot" style="display:none"></span>
+        <span id="hand-btn-label">✋ Enable Hand Tracking</span>
+      </button>
+
+
+<button id="sound">Sound off</button>
+<select id="quality" aria-label="Particle quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select>
+<button id="full">Fullscreen</button><button id="hide">Hide UI</button>
+</div></header>
+<div id="readout"><div id="label">January 1, 2027 · Local time</div>
+<time id="timer" role="timer"></time></div>
+<footer><button id="replay" hidden>Replay</button></footer>
+    <!-- Hand Tracking PiP -->
+    <div id="hand-pip" class="hud-panel">
+      <div class="pip-video-wrap">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <canvas id="hand-overlay" width="248" height="156"></canvas>
+      </div>
+      <div class="pip-status">
+        <span>GESTURE</span>
+        <span class="gesture-tag" id="gesture-label">WAITING...</span>
+      </div>
+      <div class="pip-legend">
+        <div><span>Swipe L/R:</span> Quantum Transfer</div>
+        <div><span>Open Palm:</span> Liquid Starlight Field</div>
+        <div><span>Pinch → Release:</span> Detonate Firework</div>
+        <div><span>Fist → Open:</span> 2027 Supernova</div>
+        <div><span>1 Finger:</span> Sparkler Wand &nbsp;|&nbsp; <span>✌️:</span> Firework Harbor</div>
+        <div><span>2 Hands:</span> Clap for Grand Finale</div>
+      </div>
+    </div>
+  </div>
+
+
+<button id="restore" hidden>Show UI</button><div id="toast" role="status"></div>
+  <!-- Three.js & MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+
+<script src="hands.js"></script><script src="audio.js"></script>
+<script src="geometry.js?v=36"></script><script src="sky.js?v=37"></script><script src="particles.js?v=37"></script>
+<script src="fireworks.js"></script><script src="sequence.js?v=36"></script><script src="quality.js"></script><script src="countdown.js?v=36"></script></body></html>

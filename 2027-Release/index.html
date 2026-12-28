@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="schedule.js?v=36"></script>
+  <title>2027 — Ethereal New Year Particle Transfer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #ffd97d;
+      --gold-deep: #ff9f1c;
+      --cyan: #00f5ff;
+      --magenta: #ff3e8a;
+      --violet: #9b5de5;
+      --glass-bg: rgba(10, 12, 24, 0.52);
+      --glass-border: rgba(255, 224, 150, 0.18);
+      --text-main: #f6f3ea;
+      --text-muted: rgba(246, 243, 234, 0.62);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020309;
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      z-index: 1;
+    }
+
+    canvas.webgl {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle cinematic vignette overlay */
+    .vignette-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(2, 3, 10, 0.58) 100%);
+    }
+
+    /* HUD Layer */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #hud.hidden-ui .hud-panel {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    .hud-panel {
+      pointer-events: auto;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* Top Left Title & Stats */
+    .top-left {
+      position: absolute;
+      top: 22px;
+      left: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .year-badge {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.16em;
+      background: linear-gradient(120deg, #fff8dc 0%, #ffd97d 38%, #ff9f1c 68%, #00f5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 28px rgba(255, 217, 125, 0.35);
+    }
+
+    .subtitle {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-family: 'Space Grotesk', monospace;
+      color: rgba(255, 232, 185, 0.78);
+    }
+
+    .meta-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 217, 125, 0.08);
+      border: 1px solid rgba(255, 217, 125, 0.18);
+      backdrop-filter: blur(10px);
+    }
+
+    .meta-pill.cyan {
+      color: #9bf6ff;
+      background: rgba(0, 245, 255, 0.08);
+      border-color: rgba(0, 245, 255, 0.22);
+    }
+
+    /* Top Right Controls */
+    .top-right {
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn:hover {
+      border-color: rgba(255, 217, 125, 0.55);
+      background: rgba(255, 217, 125, 0.14);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 26px rgba(255, 200, 90, 0.22);
+    }
+
+    .btn.primary {
+      border-color: rgba(0, 245, 255, 0.45);
+      background: linear-gradient(135deg, rgba(0, 245, 255, 0.16), rgba(155, 93, 229, 0.2));
+      color: #e8fcff;
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.22);
+    }
+
+    .btn.primary:hover {
+      border-color: rgba(0, 245, 255, 0.85);
+      box-shadow: 0 0 32px rgba(0, 245, 255, 0.38);
+    }
+
+    .btn.active {
+      border-color: rgba(255, 217, 125, 0.8);
+      background: linear-gradient(135deg, rgba(255, 217, 125, 0.26), rgba(255, 110, 80, 0.22));
+      color: #fff6db;
+      box-shadow: 0 0 22px rgba(255, 195, 80, 0.3);
+    }
+
+    .btn.icon-only {
+      padding: 9px 12px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00f5ff;
+      box-shadow: 0 0 10px #00f5ff;
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.65; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* Bottom Formation Dock */
+    .bottom-dock {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .dock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+
+    .dock-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .scene-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .scene-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .scene-btn.active {
+      color: #0b0d17;
+      background: linear-gradient(135deg, #fff5d6 0%, #ffd166 55%, #ff9f1c 100%);
+      box-shadow: 0 0 22px rgba(255, 209, 102, 0.45);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .action-chip {
+      appearance: none;
+      border: 1px solid rgba(255, 62, 138, 0.42);
+      background: linear-gradient(135deg, rgba(255, 62, 138, 0.22), rgba(255, 159, 28, 0.22));
+      color: #ffe8f0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .action-chip:hover {
+      border-color: rgba(255, 62, 138, 0.85);
+      box-shadow: 0 0 22px rgba(255, 62, 138, 0.42);
+      transform: scale(1.03);
+    }
+
+    .hint-line {
+      font-size: 11px;
+      color: rgba(246, 243, 234, 0.56);
+      letter-spacing: 0.04em;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .hint-line strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Hand Tracking PiP & Gesture Guide */
+    #hand-pip {
+      position: absolute;
+      bottom: 108px;
+      right: 24px;
+      width: 248px;
+      z-index: 25;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(6, 9, 20, 0.78);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(0, 245, 255, 0.18);
+      display: none;
+      flex-direction: column;
+    }
+
+    #hand-pip.visible {
+      display: flex;
+    }
+
+    .pip-video-wrap {
+      position: relative;
+      width: 100%;
+      height: 156px;
+      background: #04060f;
+      overflow: hidden;
+    }
+
+    #webcam-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0.88;
+      filter: contrast(1.06);
+    }
+
+    #hand-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pip-status {
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      border-top: 1px solid rgba(0, 245, 255, 0.16);
+      background: rgba(0, 245, 255, 0.06);
+    }
+
+    .gesture-tag {
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .pip-legend {
+      padding: 8px 11px 10px;
+      font-size: 10px;
+      line-height: 1.55;
+      color: rgba(240, 245, 255, 0.68);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .pip-legend span {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Standalone Unhide button when UI is hidden */
+    #unhide-btn {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #hud.hidden-ui + #unhide-btn {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+
+    #unhide-btn:hover {
+      opacity: 1 !important;
+    }
+
+    /* Toast message */
+    #toast {
+      position: fixed;
+      top: 78px;
+      right: 26px;
+      z-index: 30;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(12, 16, 32, 0.88);
+      border: 1px solid rgba(255, 217, 125, 0.35);
+      color: var(--text-main);
+      font-size: 12px;
+      max-width: 320px;
+      line-height: 1.45;
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Density badge selector */
+    .density-select {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--gold);
+      backdrop-filter: blur(14px);
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .density-select option {
+      background: #0b0e1a;
+      color: #fff;
+    }
+
+    @media (max-width: 1160px) { .subtitle { display:none; } }
+    @media (max-width: 980px) {
+      .top-left { top: 14px; left: 14px; }
+      .top-right { top: 14px; right: 14px; gap: 6px; max-width: calc(100vw - 150px); }
+      .btn, .density-select { padding: 7px 11px; font-size: 11px; }
+      .scene-btn, .action-chip { padding: 6px 11px; font-size: 11px; }
+      .year-badge { font-size: 22px; }
+      .subtitle { display: none; }
+      #hand-pip { width: 170px; bottom: 104px; right: 12px; }
+      .pip-legend { display: none; }
+      .hint-line { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="vignette-frame"></div>
+
+  <div id="hud">
+    <!-- Top Left -->
+    <div class="top-left hud-panel">
+      <div class="brand-row">
+        <div class="year-badge">2027</div>
+        <div class="subtitle">Ethereal Particle Transfer</div>
+      </div>
+    </div>
+
+    <!-- Top Right -->
+    <div class="top-right hud-panel">
+      <button class="btn primary" id="hand-btn" title="Enable live webcam hand tracking & gesture transfers">
+        <span class="pulse-dot" id="hand-dot" style="display:none"></span>
+        <span id="hand-btn-label">✋ Enable Hand Tracking</span>
+      </button>
+
+      <select class="density-select" id="density-select" title="Adjust morphing particle swarm density">
+        <option value="120000" selected>✦ 173K Ultra Swarm</option>
+        <option value="200000">✦ 253K Insane Spam</option>
+        <option value="70000">✦ 123K Smooth</option>
+      </select>
+
+      <button class="btn active" id="autoshow-btn" title="Toggle automatic transfer & celebration choreography">
+        ✨ Auto-Transfer
+      </button>
+
+      <button class="btn" id="sound-btn" title="Toggle procedural firework & chime audio">
+        🔇 Sound Off
+      </button>
+
+      <button class="btn icon-only" id="hide-ui-btn" title="Hide interface (Press H)">
+        👁️
+      </button>
+    </div>
+
+    <div class="bottom-dock hud-panel">
+      <div class="dock-bar" id="scene-dock">
+        <button class="scene-btn active" data-scene="0">Firework Harbor</button>
+        <button class="scene-btn" data-scene="1">Champagne Toast</button>
+        <button class="scene-btn" data-scene="2">Sky Lanterns</button>
+        <button class="scene-btn" data-scene="3">Quantum Portal</button>
+        <div class="dock-divider"></div>
+        <button class="action-chip" id="barrage-btn">🎆 Finale Barrage</button>
+      </div>
+      <div class="hint-line">
+        <strong>Move</strong> to bend starlight &nbsp;·&nbsp; <strong>Click / Hold</strong> to launch 3D firework &nbsp;·&nbsp; <strong>Space</strong> to transfer &nbsp;·&nbsp; <strong>Webcam:</strong> Swipe to morph, Pinch &amp; release to detonate, Fist → Open for Supernova
+      </div>
+    </div>
+
+    <!-- Hand Tracking PiP -->
+    <div id="hand-pip" class="hud-panel">
+      <div class="pip-video-wrap">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <canvas id="hand-overlay" width="248" height="156"></canvas>
+      </div>
+      <div class="pip-status">
+        <span>GESTURE</span>
+        <span class="gesture-tag" id="gesture-label">WAITING...</span>
+      </div>
+      <div class="pip-legend">
+        <div><span>Swipe L/R:</span> Quantum Transfer</div>
+        <div><span>Open Palm:</span> Liquid Starlight Field</div>
+        <div><span>Pinch → Release:</span> Detonate Firework</div>
+        <div><span>Fist → Open:</span> 2027 Supernova</div>
+        <div><span>1 Finger:</span> Sparkler Wand &nbsp;|&nbsp; <span>✌️:</span> Firework Harbor</div>
+        <div><span>2 Hands:</span> Clap for Grand Finale</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn icon-only" id="unhide-btn" title="Show HUD (Press H)">👁️ Show UI</button>
+  <div id="toast"></div>
+
+  <!-- Three.js & MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // CONFIGURATION & STATE
+    // =========================================================================
+    let MORPH_COUNT = 120000;      // Main morphing sculpture swarm (configurable up to 200K!)
+    const FIREWORK_COUNT = 35000;  // Dedicated ballistic 3D pyrotechnic particles
+    const SPARKLER_COUNT = 10000;  // Fingertip / cursor sparkler ribbons
+    const AMBIENT_COUNT = 8000;    // Deep cosmos stardust & champagne bokeh
+
+    const SCENE_META = [
+      { name: 'Firework Harbor', kicker: 'PYROTECHNIC SYMPHONY',   palette: 'HARBOR REFLECTION' },
+      { name: 'Champagne Toast', kicker: 'EFFERVESCENT SPLASH',    palette: 'CRYSTAL & ROSÉ GOLD' },
+      { name: 'Sky Lanterns',    kicker: 'WISHES FOR 2027',        palette: 'AURORA & EMBER' },
+      { name: 'Quantum Portal',  kicker: 'DIMENSIONAL TRANSFER',   palette: 'PLASMA SUPERNOVA' }
+    ];
+
+    const state = {
+      currentScene: 0,
+      targetScene: 0,
+      morphProgress: 1.0,
+      isMorphing: false,
+      morphDuration: 2.35,
+      morphElapsed: 0,
+      swipeDir: new THREE.Vector3(1, 0.15, 0),
+      autoShow: true,
+      autoTimer: 0,
+      autoInterval: 11.5,
+      soundEnabled: false,
+      uiHidden: false,
+      time: 0,
+      shockwaveTime: -10,
+      shockwaveOrigin: new THREE.Vector3(0, 0, 0),
+      universeScale: 1.0,
+      targetScale: 1.0,
+      cameraTargetRotX: 0,
+      cameraTargetRotY: 0,
+      cameraRotX: 0,
+      cameraRotY: 0,
+      // Pointer / Mouse fallback
+      pointerActive: false,
+      pointerDown: false,
+      pointerHoldTime: 0,
+      pointerWorld: new THREE.Vector3(0, 0, 0),
+      pointerPrevWorld: new THREE.Vector3(0, 0, 0),
+      pointerVel: new THREE.Vector3(0, 0, 0),
+      // Hand tracking state (supports up to 2 hands!)
+      handTrackingActive: false,
+      handsCount: 0,
+      hands: [
+        { active: false, pos: new THREE.Vector3(), prevPos: new THREE.Vector3(), vel: new THREE.Vector3(), indexTip: new THREE.Vector3(), gesture: 'NONE', prevGesture: 'NONE', pinchStrength: 0, fistStrength: 0, swipeHistory: [] },
+        { active: false, pos: new THREE.Vector3(), prevPos: new THREE.Vector3(), vel: new THREE.Vector3(), indexTip: new THREE.Vector3(), gesture: 'NONE', prevGesture: 'NONE', pinchStrength: 0, fistStrength: 0, swipeHistory: [] }
+      ],
+      lastSwipeAt: 0,
+      lastClapAt: 0,
+      lastPeaceAt: 0,
+      prevTwoHandDist: 0,
+      twoHandHistory: [],
+      chromaBoost: 0
+    };
+
+    // DOM refs
+    const container = document.getElementById('canvas-container');
+    const particleCountPill = document.getElementById('particle-count-pill');
+    const fpsPill = document.getElementById('fps-pill');
+    const modePill = document.getElementById('mode-pill');
+    const toastEl = document.getElementById('toast');
+    const handPip = document.getElementById('hand-pip');
+    const gestureLabel = document.getElementById('gesture-label');
+    const handBtn = document.getElementById('hand-btn');
+    const handBtnLabel = document.getElementById('hand-btn-label');
+    const handDot = document.getElementById('hand-dot');
+    const webcamVideo = document.getElementById('webcam-video');
+    const handOverlay = document.getElementById('hand-overlay');
+    const handCtx = handOverlay.getContext('2d');
+
+    let toastTimeout = null;
+    function showToast(msg, duration = 4000) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastEl.classList.remove('show'), duration);
+    }
+
+    function showBanner() {
+      // Removed center text banners per user preference
+    }
+
+    function updateParticleCounter() {
+      if (!particleCountPill) return;
+      const total = MORPH_COUNT + FIREWORK_COUNT + SPARKLER_COUNT + AMBIENT_COUNT;
+      particleCountPill.textContent = `${total.toLocaleString()} PARTICLES`;
+    }
+
+    // =========================================================================
+    // REAL SAMPLE-BASED FIREWORK AUDIO ENGINE (Swish Launch + Real MP3 Booms)
+    // =========================================================================
+    const audio = {
+      ctx: null,
+      master: null,
+      noiseBuffer: null,
+      rawFiles: {},
+      buffers: { booms: [], crackle: null, whistle: null },
+      activeBooms: 0,
+      lastBoomAt: 0,
+      lastLaunchAt: 0,
+      prefetch() {
+        const files = ['boom1', 'boom2', 'boom3', 'boom4', 'crackle', 'whistle'];
+        files.forEach((name) => {
+          fetch(`./sounds/${name}.mp3?v=5`)
+            .then(r => r.ok ? r.arrayBuffer() : null)
+            .then(arr => {
+              if (!arr) return;
+              this.rawFiles[name] = arr;
+              if (this.ctx) this.decodeOne(name, arr);
+            })
+            .catch(() => {});
+        });
+      },
+      async decodeOne(name, arr) {
+        if (!this.ctx || !arr) return;
+        try {
+          const buf = await this.ctx.decodeAudioData(arr.slice(0));
+          if (name.startsWith('boom')) {
+            const idx = Number(name.replace('boom', '')) - 1;
+            this.buffers.booms[idx] = buf;
+          } else {
+            this.buffers[name] = buf;
+          }
+        } catch (err) {
+          console.warn('Audio decode warning:', name, err);
+        }
+      },
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+
+          // Gentle master limiter so rapid barrages & spam-clicking stay crystal clear
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -6;
+          comp.knee.value = 20;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.14;
+          comp.connect(this.ctx.destination);
+          this.master = comp;
+
+          // Lightweight 2s noise buffer strictly for the rising rocket SWISH sound
+          const sr = this.ctx.sampleRate;
+          this.noiseBuffer = this.ctx.createBuffer(2, Math.floor(sr * 2.0), sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = this.noiseBuffer.getChannelData(ch);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          }
+
+          // Decode any already-prefetched real firework MP3s immediately
+          Object.entries(this.rawFiles).forEach(([name, arr]) => this.decodeOne(name, arr));
+        }
+      },
+      makePanner(xPos = 0) {
+        if (this.ctx.createStereoPanner) {
+          const pan = this.ctx.createStereoPanner();
+          pan.pan.value = Math.max(-0.85, Math.min(0.85, xPos / 26.0));
+          pan.connect(this.master);
+          return pan;
+        }
+        return this.master;
+      },
+      playSample(buf, vol = 0.85, xPos = 0, rateMin = 0.92, rateMax = 1.08, delaySec = 0) {
+        if (!buf || !this.ctx || !this.master) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = rateMin + Math.random() * (rateMax - rateMin);
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = vol;
+        src.connect(gain).connect(this.makePanner(xPos));
+        src.start(this.ctx.currentTime + delaySec);
+      },
+      playLaunch(xPos = 0, duration = 0.62, withWhistle = false) {
+        if (!state.soundEnabled) return;
+        this.init();
+        if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
+        const now = this.ctx.currentTime;
+        const delay = (now - this.lastLaunchAt < 0.03) ? 0.025 : 0;
+        const startT = now + delay;
+        this.lastLaunchAt = startT;
+        const dur = Math.max(0.32, Math.min(1.05, duration));
+        const dest = this.makePanner(xPos);
+
+        // 1. Crisp, unmistakable rising rocket SWISH on EVERY launched firework!
+        if (this.noiseBuffer) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(640 + Math.random() * 220, startT);
+          bp.frequency.exponentialRampToValueAtTime(2600 + Math.random() * 550, startT + dur * 0.7);
+          bp.frequency.exponentialRampToValueAtTime(1150, startT + dur);
+          bp.Q.value = 1.55;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, startT);
+          gain.gain.linearRampToValueAtTime(0.22, startT + dur * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+          src.connect(bp).connect(gain).connect(dest);
+          src.start(startT, Math.random() * 0.8);
+          src.stop(startT + dur + 0.04);
+
+          // High airy rocket fizz tail riding on the swish
+          const airSrc = this.ctx.createBufferSource();
+          airSrc.buffer = this.noiseBuffer;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(3200, startT);
+          const airGain = this.ctx.createGain();
+          airGain.gain.setValueAtTime(0.0001, startT);
+          airGain.gain.linearRampToValueAtTime(0.075, startT + dur * 0.22);
+          airGain.gain.exponentialRampToValueAtTime(0.0001, startT + dur * 0.95);
+          airSrc.connect(hp).connect(airGain).connect(dest);
+          airSrc.start(startT, Math.random() * 0.8);
+          airSrc.stop(startT + dur + 0.04);
+        }
+
+        // 2. Occasional real recorded screaming firework whistle (~20% of rockets)
+        if ((withWhistle || Math.random() < 0.20) && this.buffers.whistle) {
+          this.playSample(this.buffers.whistle, 0.34, xPos, 0.95, 1.12, delay);
+        }
+      },
+      playBoom(intensity = 1.0, xPos = 0, type = 'chrysanthemum', zPos = 0) {
+        if (!state.soundEnabled) return;
+        this.init();
+        if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
+        const now = this.ctx.currentTime;
+
+        // Never drop an explosion: micro-stagger simultaneous bursts so every single firework is heard!
+        const delay = (now - this.lastBoomAt < 0.025) ? 0.018 : 0;
+        this.lastBoomAt = now + delay;
+
+        this.activeBooms++;
+        setTimeout(() => { this.activeBooms = Math.max(0, this.activeBooms - 1); }, 900);
+
+        const polyScale = 1.0 / Math.sqrt(1.0 + (this.activeBooms - 1) * 0.55);
+        const vol = Math.min(1.15, Math.max(0.55, intensity)) * polyScale * 0.92;
+
+        const readyBooms = this.buffers.booms.filter(Boolean);
+        if ((type === 'crackle' || type === 'willow') && this.buffers.crackle && Math.random() < 0.5) {
+          this.playSample(this.buffers.crackle, vol * 0.95, xPos, 0.92, 1.08, delay);
+        } else if (readyBooms.length > 0) {
+          const pick = readyBooms[Math.floor(Math.random() * readyBooms.length)];
+          this.playSample(pick, vol, xPos, 0.90, 1.12, delay);
+        } else if (this.buffers.crackle) {
+          this.playSample(this.buffers.crackle, vol, xPos, 0.92, 1.08, delay);
+        }
+      },
+      playTransferChime() {
+        if (!state.soundEnabled) return;
+        this.init();
+        if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
+        const now = this.ctx.currentTime;
+        // Ethereal pentatonic harmonic chord swell
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          const t = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.015, t + 1.4);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.032, t + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+          osc.connect(gain).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 1.75);
+        });
+      },
+      playCountdownTick(secLeft) {
+        if (!state.soundEnabled) return;
+        this.init();
+        if (!this.ctx || this.ctx.state === 'suspended') this.ctx?.resume();
+        const now = this.ctx.currentTime;
+        // Dramatic ascending scale from 10 -> 1 building tension to midnight!
+        const scaleHz = [0, 1046.5, 987.77, 880.0, 783.99, 659.25, 587.33, 523.25, 493.88, 440.0, 392.0];
+        const baseFreq = scaleHz[secLeft] || 523.25;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = secLeft <= 3 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * (secLeft <= 3 ? 1.04 : 0.75), now + 0.28);
+        gain.gain.setValueAtTime(secLeft <= 3 ? 0.09 : 0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+
+        // Deep heartbeat sub-pulse on final 3 seconds
+        if (secLeft <= 3) {
+          const sub = this.ctx.createOscillator();
+          const sGain = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(95, now);
+          sub.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+          sGain.gain.setValueAtTime(0.18, now);
+          sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+          sub.connect(sGain).connect(this.ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.42);
+        }
+      }
+    };
+
+    // =========================================================================
+    // THREE.JS RENDERER & CUSTOM HDR-BLOOM + AFTERIMAGE TRAIL PIPELINE
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      powerPreference: 'high-performance',
+      alpha: false
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x02030a, 1);
+    renderer.domElement.className = 'webgl';
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.5, 420);
+    camera.position.set(0, 1.5, 58);
+
+    // Offscreen RenderTargets for silky light-trails + dual-pass Gaussian bloom + chromatic aberration
+    function createRT(w, h) {
+      return new THREE.WebGLRenderTarget(w, h, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        type: THREE.UnsignedByteType,
+        depthBuffer: false,
+        stencilBuffer: false
+      });
+    }
+
+    let rtWidth = Math.floor(window.innerWidth * renderer.getPixelRatio());
+    let rtHeight = Math.floor(window.innerHeight * renderer.getPixelRatio());
+    let rtScene = createRT(rtWidth, rtHeight);
+    let rtTrailA = createRT(rtWidth, rtHeight);
+    let rtTrailB = createRT(rtWidth, rtHeight);
+    let rtBloomA = createRT(Math.max(2, rtWidth >> 2), Math.max(2, rtHeight >> 2));
+    let rtBloomB = createRT(Math.max(2, rtWidth >> 2), Math.max(2, rtHeight >> 2));
+
+    const postScene = new THREE.Scene();
+    const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quadGeo = new THREE.PlaneGeometry(2, 2);
+
+    const postVert = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `;
+
+    // Pass 1: Temporal Afterimage / Light Painting Trails
+    const trailMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tCurrent: { value: null },
+        tPrev: { value: null },
+        uDecay: { value: 0.84 }
+      },
+      vertexShader: postVert,
+      fragmentShader: `
+        uniform sampler2D tCurrent;
+        uniform sampler2D tPrev;
+        uniform float uDecay;
+        varying vec2 vUv;
+        void main() {
+          vec4 cur = texture2D(tCurrent, vUv);
+          vec4 prev = texture2D(tPrev, vUv);
+          // Smooth long-exposure tail persistence without over-saturating static cores
+          vec3 trailed = max(cur.rgb, prev.rgb * uDecay);
+          gl_FragColor = vec4(trailed, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false
+    });
+
+    // Pass 2: Separable 9-tap Bloom Blur
+    const blurMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tInput: { value: null },
+        uDirection: { value: new THREE.Vector2(1, 0) },
+        uResolution: { value: new THREE.Vector2(rtWidth >> 2, rtHeight >> 2) }
+      },
+      vertexShader: postVert,
+      fragmentShader: `
+        uniform sampler2D tInput;
+        uniform vec2 uDirection;
+        uniform vec2 uResolution;
+        varying vec2 vUv;
+        void main() {
+          vec2 texel = uDirection / max(uResolution, vec2(1.0));
+          vec3 col = texture2D(tInput, vUv).rgb * 0.227027;
+          col += texture2D(tInput, vUv + texel * 1.384615).rgb * 0.316216;
+          col += texture2D(tInput, vUv - texel * 1.384615).rgb * 0.316216;
+          col += texture2D(tInput, vUv + texel * 3.230769).rgb * 0.070270;
+          col += texture2D(tInput, vUv - texel * 3.230769).rgb * 0.070270;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false
+    });
+
+    // Pass 3: Final Composite (Bloom + Subtle Chromatic Split during Transfer + ACES Tone Map + Velvet Sky)
+    const compositeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tScene: { value: null },
+        tBloom: { value: null },
+        uChroma: { value: 0.0 },
+        uTime: { value: 0.0 }
+      },
+      vertexShader: postVert,
+      fragmentShader: `
+        uniform sampler2D tScene;
+        uniform sampler2D tBloom;
+        uniform float uChroma;
+        uniform float uTime;
+        varying vec2 vUv;
+
+        vec3 aces(vec3 x) {
+          const float a = 2.51;
+          const float b = 0.03;
+          const float c = 2.43;
+          const float d = 0.59;
+          const float e = 0.14;
+          return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+        }
+
+        void main() {
+          vec2 centered = vUv - 0.5;
+          float dist = length(centered);
+          vec2 dir = centered * (0.002 + uChroma * 0.015) * dist;
+
+          // Subtle spectral fringe for the "unreal transfer" feel
+          float r = texture2D(tScene, vUv + dir).r;
+          float g = texture2D(tScene, vUv).g;
+          float b = texture2D(tScene, vUv - dir).b;
+          vec3 baseCol = vec3(r, g, b);
+
+          vec3 bloomCol = texture2D(tBloom, vUv).rgb;
+
+          // Deep atmospheric midnight gradient sky with subtle aurora breath
+          float skyGrad = smoothstep(0.0, 1.0, vUv.y);
+          vec3 bg = mix(vec3(0.014, 0.016, 0.048), vec3(0.006, 0.008, 0.022), skyGrad);
+          float horizonGlow = exp(-pow((vUv.y - 0.18) * 5.0, 2.0)) * 0.045;
+          bg += vec3(0.18, 0.09, 0.25) * horizonGlow * (0.85 + 0.15 * sin(uTime * 0.5));
+
+          vec3 hdr = bg + baseCol * 1.08 + bloomCol * 0.78;
+          vec3 mapped = aces(hdr);
+          // Slight contrast curve for deep velvet sky and luminous highlights
+          mapped = pow(mapped, vec3(0.97));
+          gl_FragColor = vec4(mapped, 1.0);
+        }
+      `,
+      depthTest: false,
+      depthWrite: false
+    });
+
+    const postQuad = new THREE.Mesh(quadGeo, compositeMat);
+    postScene.add(postQuad);
+
+    // =========================================================================
+    // FORMATION GENERATORS — 4 RICH 3D NEW YEAR 2027 PARTICLE SCULPTURES
+    // =========================================================================
+    function createEmptyFormation(count) {
+      return {
+        positions: new Float32Array(count * 3),
+        colors: new Float32Array(count * 3)
+      };
+    }
+
+    function setP(arr, i, x, y, z) {
+      const i3 = i * 3;
+      arr[i3] = x;
+      arr[i3 + 1] = y;
+      arr[i3 + 2] = z;
+    }
+
+    function lerpColorRGB(c1, c2, t) {
+      return [
+        c1[0] + (c2[0] - c1[0]) * t,
+        c1[1] + (c2[1] - c1[1]) * t,
+        c1[2] + (c2[2] - c1[2]) * t
+      ];
+    }
+
+    // -------------------------------------------------------------------------
+    // FORMATION 0: FIREWORK HARBOR (7 Layered 3D Aerial Blossoms + Water Reflection)
+    // -------------------------------------------------------------------------
+    function buildFireworkHarbor(count) {
+      const f = createEmptyFormation(count);
+      const bursts = [
+        { cx: 0,    cy: 7.5,  cz: 0,    r: 12.5, type: 'willow',  c1: [1.0, 0.96, 0.8],  c2: [1.0, 0.68, 0.18] },
+        { cx: -17,  cy: 9.5,  cz: -4,   r: 8.8,  type: 'peony',   c1: [1.0, 0.35, 0.65], c2: [0.15, 0.95, 1.0] },
+        { cx: 17.5, cy: 10.0, cz: -3,   r: 9.2,  type: 'saturn',  c1: [0.2, 0.95, 1.0],  c2: [0.75, 0.3, 1.0] },
+        { cx: -9.5, cy: 15.5, cz: -7,   r: 6.5,  type: 'peony',   c1: [1.0, 0.88, 0.4],  c2: [1.0, 0.28, 0.45] },
+        { cx: 10.5, cy: 16.0, cz: -6,   r: 6.8,  type: 'willow',  c1: [0.95, 1.0, 0.85], c2: [0.25, 1.0, 0.72] },
+        { cx: -24,  cy: 2.5,  cz: -9,   r: 5.4,  type: 'peony',   c1: [0.6, 0.45, 1.0],  c2: [1.0, 0.45, 0.8] },
+        { cx: 24.5, cy: 3.0,  cz: -9,   r: 5.6,  type: 'peony',   c1: [1.0, 0.6, 0.2],   c2: [1.0, 0.95, 0.5] }
+      ];
+
+      const skyQuota = Math.floor(count * 0.80);
+      for (let i = 0; i < count; i++) {
+        if (i < skyQuota) {
+          // Pick a burst weighted toward the central giant willow
+          const pick = Math.random();
+          const b = pick < 0.30 ? bursts[0] : bursts[1 + (i % (bursts.length - 1))];
+          const rays = b.type === 'willow' ? 84 : 68;
+          const rayId = i % rays;
+          // Fibonacci sphere distribution for ultra-realistic firework shell symmetry
+          const golden = Math.PI * (3 - Math.sqrt(5));
+          const fy = 1 - (rayId / (rays - 1)) * 2;
+          const rad = Math.sqrt(Math.max(0, 1 - fy * fy));
+          const theta = golden * rayId + (b.cx * 0.13);
+          const dx = Math.cos(theta) * rad;
+          const dy = fy;
+          const dz = Math.sin(theta) * rad;
+
+          const t = Math.pow(Math.random(), 0.55); // denser near brilliant tips
+          let x, y, z;
+          if (b.type === 'saturn' && (i % 3 === 0)) {
+            // Saturn equatorial ring
+            const a = Math.random() * Math.PI * 2;
+            const rr = b.r * (0.95 + (Math.random() - 0.5) * 0.14);
+            x = b.cx + Math.cos(a) * rr;
+            y = b.cy + Math.sin(a) * rr * 0.28;
+            z = b.cz + Math.sin(a) * rr * 0.95;
+          } else {
+            const dist = t * b.r;
+            const droop = b.type === 'willow' ? (t * t * b.r * 0.48) : (t * t * b.r * 0.12);
+            const jitter = 0.22 * t;
+            x = b.cx + dx * dist + (Math.random() - 0.5) * jitter;
+            y = b.cy + dy * dist - droop + (Math.random() - 0.5) * jitter;
+            z = b.cz + dz * dist + (Math.random() - 0.5) * jitter;
+          }
+          setP(f.positions, i, x, y, z);
+          const col = lerpColorRGB(b.c1, b.c2, t);
+          setP(f.colors, i, col[0], col[1], col[2]);
+        } else {
+          // Shimmering midnight harbor water reflection below y = -11
+          const b = bursts[i % bursts.length];
+          const spreadX = (Math.random() - 0.5) * b.r * 1.9;
+          const depthZ = (Math.random() - 0.5) * 24.0;
+          const ripple = Math.sin(spreadX * 1.6 + depthZ * 0.8) * 0.35;
+          setP(f.positions, i, b.cx + spreadX, -11.5 - Math.random() * 5.0 + ripple, b.cz + depthZ);
+          const col = lerpColorRGB(b.c1, b.c2, Math.random());
+          setP(f.colors, i, col[0] * 0.72, col[1] * 0.72, col[2] * 0.85);
+        }
+      }
+      return f;
+    }
+
+    // -------------------------------------------------------------------------
+    // FORMATION 1: CHAMPAGNE TOAST & EFFERVESCENT SPLASH
+    // -------------------------------------------------------------------------
+    function buildChampagneToast(count) {
+      const f = createEmptyFormation(count);
+      const glassQuota = Math.floor(count * 0.52);
+      const bubbleQuota = Math.floor(count * 0.28);
+
+      for (let i = 0; i < count; i++) {
+        if (i < glassQuota) {
+          // Twin tilted crystal flutes clinking together
+          const side = (i % 2 === 0) ? -1 : 1;
+          const tilt = side * -0.34;
+          const pivotX = side * 6.8;
+          const pivotY = -6.5;
+
+          const part = Math.random();
+          let lx = 0, ly = 0, lz = 0, r = 0;
+          const ang = Math.random() * Math.PI * 2;
+          if (part < 0.66) {
+            // Elongated slender flute bowl
+            const h = Math.random(); // 0 bottom of bowl -> 1 top rim
+            ly = 2.0 + h * 15.5;
+            r = 0.7 + Math.sin(Math.pow(h, 0.55) * Math.PI * 0.68) * 3.1;
+            const isLiquid = h < 0.78 && Math.random() < 0.36;
+            const rr = isLiquid ? r * Math.sqrt(Math.random()) : r + (Math.random() - 0.5) * 0.14;
+            lx = Math.cos(ang) * rr;
+            lz = Math.sin(ang) * rr;
+            if (isLiquid) setP(f.colors, i, 1.0, 0.82, 0.36);
+            else if (h > 0.94) setP(f.colors, i, 1.0, 0.98, 1.0); // sparkling rim
+            else setP(f.colors, i, 0.76, 0.95, 1.0); // crystal glass
+          } else if (part < 0.84) {
+            // Delicate stem
+            ly = -7.5 + Math.random() * 9.6;
+            r = 0.36 + (Math.random() - 0.5) * 0.08;
+            lx = Math.cos(ang) * r;
+            lz = Math.sin(ang) * r;
+            setP(f.colors, i, 0.82, 0.94, 1.0);
+          } else {
+            // Circular crystal base
+            const br = Math.sqrt(Math.random()) * 4.2;
+            lx = Math.cos(ang) * br;
+            lz = Math.sin(ang) * br;
+            ly = -7.6 + (1.0 - br / 4.2) * 0.5;
+            setP(f.colors, i, 0.72, 0.88, 1.0);
+          }
+
+          // Apply celebratory clink tilt
+          const rx = lx * Math.cos(tilt) - ly * Math.sin(tilt) + pivotX;
+          const ry = lx * Math.sin(tilt) + ly * Math.cos(tilt) + pivotY;
+          setP(f.positions, i, rx, ry, lz);
+        } else if (i < glassQuota + bubbleQuota) {
+          // 3D hollow iridescent champagne bubbles rising from the clink
+          const bId = i % 55;
+          const seedA = bId * 2.39996;
+          const bR = 0.45 + (bId % 7) * 0.34;
+          const bx = Math.sin(seedA * 1.7) * (3.5 + (bId / 55) * 16.0);
+          const by = 4.0 + (bId / 55) * 18.0;
+          const bz = Math.cos(seedA * 2.1) * (3.0 + (bId / 55) * 9.0);
+          // Point on hollow sphere surface
+          const u = Math.random() * 2 - 1;
+          const th = Math.random() * Math.PI * 2;
+          const sr = Math.sqrt(Math.max(0, 1 - u * u));
+          setP(f.positions, i, bx + Math.cos(th) * sr * bR, by + u * bR, bz + Math.sin(th) * sr * bR);
+          const irid = (bId % 3 === 0) ? [1.0, 0.88, 0.48] : (bId % 3 === 1 ? [1.0, 0.65, 0.82] : [0.55, 0.96, 1.0]);
+          setP(f.colors, i, irid[0], irid[1], irid[2]);
+        } else {
+          // Explosive golden champagne splash & foam fountain from the clink point (0, 8.5, 0)
+          const stream = i % 16;
+          const baseAng = (stream / 16) * Math.PI * 2;
+          const t = Math.random();
+          const spread = 2.0 + t * 18.5;
+          const archY = 8.5 + t * 14.0 - t * t * 14.5;
+          const jitter = 0.6 + t * 1.4;
+          const x = Math.cos(baseAng) * spread + (Math.random() - 0.5) * jitter;
+          const z = Math.sin(baseAng) * spread * 0.65 + (Math.random() - 0.5) * jitter;
+          const y = archY + (Math.random() - 0.5) * jitter;
+          setP(f.positions, i, x, y, z);
+          const c = lerpColorRGB([1.0, 0.98, 0.88], [1.0, 0.72, 0.25], t);
+          setP(f.colors, i, c[0], c[1], c[2]);
+        }
+      }
+      return f;
+    }
+
+    // -------------------------------------------------------------------------
+    // FORMATION 2: FLOATING SKY LANTERNS & NORTHERN LIGHTS AURORA
+    // -------------------------------------------------------------------------
+    function buildSkyLanterns(count) {
+      const f = createEmptyFormation(count);
+      const lanternCount = 42;
+      const lanterns = [];
+      for (let k = 0; k < lanternCount; k++) {
+        // Golden-ratio spiral distribution ascending into the night sky
+        const frac = k / lanternCount;
+        const ang = k * 2.39996;
+        const rad = 3.5 + Math.sqrt(frac) * 26.0;
+        const scale = 0.75 + (1.0 - frac * 0.45) * 1.15;
+        lanterns.push({
+          x: Math.cos(ang) * rad * 1.15,
+          y: -12.0 + frac * 28.0 + Math.sin(k * 1.9) * 3.0,
+          z: Math.sin(ang) * rad * 0.65 - 2.0,
+          s: scale
+        });
+      }
+
+      const lanternQuota = Math.floor(count * 0.64);
+      for (let i = 0; i < count; i++) {
+        if (i < lanternQuota) {
+          const L = lanterns[i % lanternCount];
+          const part = Math.random();
+          if (part < 0.76) {
+            // Curved glowing paper lantern envelope (tapered cylinder)
+            const h = Math.random(); // 0 bottom -> 1 dome top
+            const ang = Math.random() * Math.PI * 2;
+            const profile = 0.68 + Math.sin(h * Math.PI * 0.82) * 0.62;
+            const r = profile * 1.35 * L.s;
+            const x = L.x + Math.cos(ang) * r;
+            const z = L.z + Math.sin(ang) * r;
+            const y = L.y + (h - 0.5) * 3.4 * L.s;
+            setP(f.positions, i, x, y, z);
+            // Warm glowing amber at bottom fading to rich crimson-gold near top
+            const col = lerpColorRGB([1.0, 0.92, 0.52], [1.0, 0.34, 0.08], Math.pow(h, 0.85));
+            setP(f.colors, i, col[0], col[1], col[2]);
+          } else {
+            // Incandescent inner flame core
+            const r = Math.random() * 0.45 * L.s;
+            const a = Math.random() * Math.PI * 2;
+            setP(f.positions, i, L.x + Math.cos(a) * r, L.y - 0.95 * L.s + Math.random() * 0.7 * L.s, L.z + Math.sin(a) * r);
+            setP(f.colors, i, 1.0, 0.98, 0.85);
+          }
+        } else {
+          // Sweeping 3D Aurora Borealis curtains behind the lanterns
+          const ribbon = i % 2;
+          const u = Math.random(); // 0..1 across sky
+          const x = (u - 0.5) * 66.0;
+          const wave = Math.sin(u * Math.PI * 3.2 + ribbon * 1.8) * 7.5 + Math.cos(u * Math.PI * 6.0) * 2.2;
+          const curtainH = Math.pow(Math.random(), 0.75) * 14.0;
+          const y = 4.0 + Math.sin(u * Math.PI * 2.0 + ribbon) * 3.2 + curtainH;
+          const z = -12.0 + wave + (Math.random() - 0.5) * 1.8;
+          setP(f.positions, i, x, y, z);
+          const heightFrac = curtainH / 14.0;
+          const col = ribbon === 0
+            ? lerpColorRGB([0.05, 0.96, 0.72], [0.58, 0.25, 1.0], heightFrac)
+            : lerpColorRGB([0.08, 0.86, 1.0], [1.0, 0.32, 0.76], heightFrac);
+          setP(f.colors, i, col[0], col[1], col[2]);
+        }
+      }
+      return f;
+    }
+
+    // -------------------------------------------------------------------------
+    // FORMATION 3: 2027 QUANTUM PORTAL (Surreal Toroidal Galaxy & Energy Filaments)
+    // -------------------------------------------------------------------------
+    function buildQuantumPortal(count) {
+      const f = createEmptyFormation(count);
+      for (let i = 0; i < count; i++) {
+        const u = i / count;
+        if (u < 0.58) {
+          // Twisted 3D Toroidal Plasma Wormhole
+          const majorR = 14.5;
+          const minorR = 6.2;
+          const t = Math.random() * Math.PI * 2;
+          const p = Math.random() * Math.PI * 2;
+          const twist = 4.0 * t + p;
+          const filament = Math.sin(twist * 3.0) * 0.75;
+          const mr = minorR + filament + (Math.random() - 0.5) * 0.9;
+          const x = (majorR + mr * Math.cos(p)) * Math.cos(t);
+          const y = (majorR + mr * Math.cos(p)) * Math.sin(t) * 0.88;
+          const z = mr * Math.sin(p) * 1.65;
+          setP(f.positions, i, x, y, z);
+          const c = lerpColorRGB([0.0, 0.95, 1.0], [0.72, 0.22, 1.0], 0.5 + 0.5 * Math.sin(t * 2.0 + p));
+          setP(f.colors, i, c[0], c[1], c[2]);
+        } else if (u < 0.84) {
+          // Golden Fibonacci Spiral Arms radiating from portal core
+          const arm = i % 5;
+          const r = Math.pow(Math.random(), 0.7) * 28.0;
+          const ang = (arm / 5) * Math.PI * 2 + r * 0.22 + (Math.random() - 0.5) * 0.25;
+          const z = Math.sin(r * 0.35) * 4.5 + (Math.random() - 0.5) * 2.0;
+          setP(f.positions, i, Math.cos(ang) * r, Math.sin(ang) * r * 0.78, z);
+          const col = lerpColorRGB([1.0, 0.95, 0.72], [1.0, 0.22, 0.58], r / 28.0);
+          setP(f.colors, i, col[0], col[1], col[2]);
+        } else {
+          // Blazing Singularity Core at center
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          const r = Math.pow(Math.random(), 1.8) * 5.8;
+          setP(f.positions, i, r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph));
+          setP(f.colors, i, 1.0, 0.94, 0.82);
+        }
+      }
+      return f;
+    }
+
+    let formations = [];
+    function buildAllFormations(count) {
+      formations = [
+        buildFireworkHarbor(count),
+        buildChampagneToast(count),
+        buildSkyLanterns(count),
+        buildQuantumPortal(count)
+      ];
+    }
+
+    // =========================================================================
+    // LAYER 1: MAIN GPU MORPHING PARTICLE SWARM (120,000 - 200,000 PARTICLES!)
+    // =========================================================================
+    const morphUniforms = {
+      uTime: { value: 0 },
+      uMorph: { value: 1.0 },
+      uScale: { value: 1.0 },
+      uPixelRatio: { value: renderer.getPixelRatio() },
+      uSwipeDir: { value: new THREE.Vector3(1, 0.15, 0) },
+      uHandA: { value: new THREE.Vector3(999, 999, 0) },
+      uHandAVel: { value: new THREE.Vector3(0, 0, 0) },
+      uHandAStrength: { value: 0.0 },
+      uHandAMode: { value: 0.0 }, // 0=field/repel, 1=pinch attract, 2=fist implode
+      uHandB: { value: new THREE.Vector3(999, 999, 0) },
+      uHandBStrength: { value: 0.0 },
+      uShockwaveOrigin: { value: new THREE.Vector3(0, 0, 0) },
+      uShockwaveAge: { value: 99.0 }
+    };
+
+    const morphVertexShader = `
+      attribute vec3 aPosA;
+      attribute vec3 aPosB;
+      attribute vec3 aColA;
+      attribute vec3 aColB;
+      attribute vec4 aSeed; // x: delay, y: curlPhase, z: twinkleSpeed, w: sizeScale
+
+      uniform float uTime;
+      uniform float uMorph;
+      uniform float uScale;
+      uniform float uPixelRatio;
+      uniform vec3 uSwipeDir;
+      uniform vec3 uHandA;
+      uniform vec3 uHandAVel;
+      uniform float uHandAStrength;
+      uniform float uHandAMode;
+      uniform vec3 uHandB;
+      uniform float uHandBStrength;
+      uniform vec3 uShockwaveOrigin;
+      uniform float uShockwaveAge;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vTransferGlow;
+      varying float vGem;
+
+      // Fast smooth 3D trig-curl vector field (gives surreal fluid-plasma motion at 120K+ particles!)
+      vec3 curlFlow(vec3 p, float t) {
+        float sx = sin(p.y * 0.16 + t * 1.4) + cos(p.z * 0.19 - t * 1.1);
+        float sy = sin(p.z * 0.17 + t * 1.2) + cos(p.x * 0.15 + t * 1.3);
+        float sz = sin(p.x * 0.18 - t * 1.3) + cos(p.y * 0.16 + t * 1.0);
+        return vec3(sx, sy, sz);
+      }
+
+      void main() {
+        // Directional wave-front stagger across the sculpture based on hand swipe direction!
+        vec3 sDir = normalize(uSwipeDir + vec3(1e-5, 0.0, 0.0));
+        float waveCoord = clamp((dot(aPosA, sDir) + 28.0) / 56.0, 0.0, 1.0);
+        float delay = waveCoord * 0.34 + aSeed.x * 0.16;
+        float p = smoothstep(delay, delay + 0.50, uMorph);
+
+        // Cubic ease with slight elastic arrival
+        float ease = p * p * (3.0 - 2.0 * p);
+        float arc = sin(p * 3.14159265); // Peaks at 1.0 mid-transfer!
+
+        vec3 basePos = mix(aPosA, aPosB, ease);
+
+        // Surreal liquid-energy swirl displacement during the transfer!
+        vec3 flow = curlFlow(basePos * 0.85 + vec3(aSeed.y * 10.0), uTime + aSeed.x * 3.0);
+        vec3 crossSwirl = cross(sDir, normalize(basePos + vec3(0.001, 0.002, 0.003)));
+        basePos += (flow * 7.8 + crossSwirl * 5.2 + sDir * 4.5 * sin(p * 6.28318)) * arc;
+
+        // Subtle organic living shimmer when settled
+        float breathe = 0.18 + 0.15 * sin(uTime * 1.2 + aSeed.y * 6.28);
+        basePos += curlFlow(basePos * 0.45, uTime * 0.35) * breathe * (1.0 - arc * 0.5);
+
+        // Apply bimanual universe scaling
+        basePos *= uScale;
+
+        // Interactive Hand / Pointer Force Field A
+        if (uHandAStrength > 0.01) {
+          vec3 toP = basePos - uHandA;
+          float d = length(toP) + 0.001;
+          if (uHandAMode > 1.5) {
+            // FIST: Cosmic Implosion pulling particles toward hand singularity!
+            float pull = exp(-d * 0.032) * uHandAStrength;
+            vec3 vortex = cross(vec3(0.0, 0.0, 1.0), toP / d);
+            basePos = mix(basePos, uHandA + vortex * 3.2, pull * 0.72);
+          } else if (uHandAMode > 0.5) {
+            // PINCH: Concentrated blazing star gravity well
+            float well = exp(-d * 0.095) * uHandAStrength;
+            vec3 spin = cross(vec3(0.0, 1.0, 0.0), toP / d);
+            basePos = mix(basePos, uHandA + spin * 1.6, well * 0.85);
+          } else {
+            // OPEN PALM / CURSOR: Liquid starlight parting & swirling vortex wake!
+            float radius = 14.5;
+            if (d < radius) {
+              float falloff = pow(1.0 - d / radius, 2.0) * uHandAStrength;
+              vec3 swirl = cross(vec3(0.0, 0.0, 1.0), toP / d);
+              basePos += (toP / d) * falloff * 6.8 + swirl * falloff * 5.5 + uHandAVel * falloff * 2.4;
+            }
+          }
+        }
+
+        // Secondary Hand Field B (when two hands are visible)
+        if (uHandBStrength > 0.01) {
+          vec3 toB = basePos - uHandB;
+          float dB = length(toB) + 0.001;
+          if (dB < 14.0) {
+            float fB = pow(1.0 - dB / 14.0, 2.0) * uHandBStrength;
+            vec3 swirlB = cross(vec3(0.0, 0.0, -1.0), toB / dB);
+            basePos += (toB / dB) * fB * 6.0 + swirlB * fB * 4.8;
+          }
+        }
+
+        // Supernova Expanding Shockwave Ring (Fist -> Open or Finale)
+        float shockGlow = 0.0;
+        if (uShockwaveAge > 0.0 && uShockwaveAge < 3.0) {
+          vec3 fromS = basePos - uShockwaveOrigin;
+          float distS = length(fromS) + 0.001;
+          float waveR = uShockwaveAge * 36.0;
+          float band = exp(-pow((distS - waveR) * 0.22, 2.0)) * (1.0 - uShockwaveAge / 3.0);
+          basePos += (fromS / distS) * band * 7.5;
+          shockGlow = band;
+        }
+
+        // Color blending: realistic palette -> ethereal iridescent cyan/magenta/gold energy mid-transfer!
+        vec3 col = mix(aColA, aColB, ease);
+        vec3 transferTint = mix(
+          vec3(0.12, 0.96, 1.0),
+          vec3(1.0, 0.36, 0.85),
+          0.5 + 0.5 * sin(aSeed.y * 12.0 + uTime * 3.0)
+        );
+        col = mix(col, transferTint * 1.35, arc * 0.72);
+        col += vec3(1.0, 0.92, 0.65) * shockGlow * 1.4;
+
+        // Twinkle & sparkling brilliance
+        float twinkle = 0.65 + 0.45 * sin(uTime * (2.5 + aSeed.z * 5.0) + aSeed.y * 31.4);
+        float isGem = step(0.91, aSeed.w);
+        vGem = isGem;
+        vColor = col * twinkle * (1.0 + isGem * 0.55);
+        vTransferGlow = max(arc, shockGlow);
+        vAlpha = clamp((0.28 + 0.22 * twinkle + isGem * 0.35 + arc * 0.28), 0.0, 1.0);
+
+        vec4 mvPosition = modelViewMatrix * vec4(basePos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+
+        float baseSize = (0.95 + aSeed.w * 2.15 + isGem * 2.1 + arc * 1.55 + shockGlow * 2.2);
+        float size = baseSize * (64.0 / max(-mvPosition.z, 4.0)) * uPixelRatio;
+        gl_PointSize = clamp(size, 1.0, 26.0);
+      }
+    `;
+
+    const morphFragmentShader = `
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vTransferGlow;
+      varying float vGem;
+
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float r2 = dot(uv, uv);
+        if (r2 > 0.25) discard;
+
+        // Crisp incandescent pinprick core + rich colored halo + 4-point star flare on hero gems
+        float core = exp(-r2 * 52.0);
+        float halo = exp(-r2 * 11.0) * 0.38;
+        float flare = max(0.0, 1.0 - abs(uv.x) * 18.0) * max(0.0, 1.0 - abs(uv.y) * 3.0)
+                    + max(0.0, 1.0 - abs(uv.y) * 18.0) * max(0.0, 1.0 - abs(uv.x) * 3.0);
+        float flareWeight = vGem * 0.42 + vTransferGlow * 0.16;
+        float intensity = (core * 0.85 + halo + flare * flareWeight);
+
+        vec3 finalCol = mix(vColor, vec3(1.0, 0.98, 0.92), core * 0.42);
+        gl_FragColor = vec4(finalCol * intensity * vAlpha, intensity * vAlpha);
+      }
+    `;
+
+    let morphPoints = null;
+    let morphGeo = null;
+    const morphMat = new THREE.ShaderMaterial({
+      uniforms: morphUniforms,
+      vertexShader: morphVertexShader,
+      fragmentShader: morphFragmentShader,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    function initMorphSystem(count) {
+      MORPH_COUNT = count;
+      if (morphPoints) {
+        scene.remove(morphPoints);
+        morphGeo.dispose();
+      }
+      buildAllFormations(count);
+
+      morphGeo = new THREE.BufferGeometry();
+      const seeds = new Float32Array(count * 4);
+      for (let i = 0; i < count; i++) {
+        const i4 = i * 4;
+        seeds[i4]     = Math.random();
+        seeds[i4 + 1] = Math.random();
+        seeds[i4 + 2] = Math.random();
+        seeds[i4 + 3] = Math.pow(Math.random(), 2.2); // mostly fine sparkling dust with occasional bright gems
+      }
+
+      const cur = formations[state.targetScene];
+      morphGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cur.positions), 3));
+      morphGeo.setAttribute('aPosA', new THREE.BufferAttribute(new Float32Array(cur.positions), 3));
+      morphGeo.setAttribute('aPosB', new THREE.BufferAttribute(new Float32Array(cur.positions), 3));
+      morphGeo.setAttribute('aColA', new THREE.BufferAttribute(new Float32Array(cur.colors), 3));
+      morphGeo.setAttribute('aColB', new THREE.BufferAttribute(new Float32Array(cur.colors), 3));
+      morphGeo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 4));
+
+      morphPoints = new THREE.Points(morphGeo, morphMat);
+      morphPoints.frustumCulled = false;
+      scene.add(morphPoints);
+      updateParticleCounter();
+    }
+
+    function triggerTransfer(nextSceneIdx, dirVec = null) {
+      const idx = ((nextSceneIdx % formations.length) + formations.length) % formations.length;
+      if (idx === state.targetScene && state.isMorphing) return;
+
+      // Snapshot current visual blend into A (or use current target if finished)
+      const fromF = formations[state.targetScene];
+      const toF = formations[idx];
+
+      morphGeo.attributes.aPosA.array.set(fromF.positions);
+      morphGeo.attributes.aColA.array.set(fromF.colors);
+      morphGeo.attributes.aPosB.array.set(toF.positions);
+      morphGeo.attributes.aColB.array.set(toF.colors);
+      morphGeo.attributes.aPosA.needsUpdate = true;
+      morphGeo.attributes.aColA.needsUpdate = true;
+      morphGeo.attributes.aPosB.needsUpdate = true;
+      morphGeo.attributes.aColB.needsUpdate = true;
+
+      state.currentScene = state.targetScene;
+      state.targetScene = idx;
+      state.morphProgress = 0.0;
+      state.morphElapsed = 0.0;
+      state.morphDuration = 2.35;
+      state.isMorphing = true;
+      state.autoTimer = 0;
+      state.chromaBoost = 1.0;
+
+      if (dirVec) {
+        state.swipeDir.copy(dirVec).normalize();
+      } else {
+        const a = Math.random() * Math.PI * 2;
+        state.swipeDir.set(Math.cos(a), Math.sin(a) * 0.4, 0.2).normalize();
+      }
+      morphUniforms.uSwipeDir.value.copy(state.swipeDir);
+
+      // Update UI pills & banner
+      document.querySelectorAll('.scene-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.scene) === idx);
+      });
+      const meta = SCENE_META[idx];
+      if (modePill) modePill.textContent = meta.name.toUpperCase();
+      showBanner(meta.kicker, meta.name);
+      audio.playTransferChime();
+
+      // Celebrate every transfer with 2 spontaneous aerial firework shells!
+      launchFireworkRocket(
+        (Math.random() - 0.5) * 34,
+        -19,
+        (Math.random() - 0.5) * 14,
+        (Math.random() - 0.5) * 24,
+        6 + Math.random() * 11,
+        (Math.random() - 0.5) * 10
+      );
+      setTimeout(() => {
+        launchFireworkRocket(
+          (Math.random() - 0.5) * 34,
+          -19,
+          (Math.random() - 0.5) * 14,
+          (Math.random() - 0.5) * 24,
+          7 + Math.random() * 11,
+          (Math.random() - 0.5) * 10
+        );
+      }, 280);
+    }
+
+    // =========================================================================
+    // LAYER 2: 35,000 REALISTIC + SURREAL BALLISTIC 3D FIREWORKS ENGINE
+    // =========================================================================
+    const fwPos = new Float32Array(FIREWORK_COUNT * 3);
+    const fwVel = new Float32Array(FIREWORK_COUNT * 3);
+    const fwCol = new Float32Array(FIREWORK_COUNT * 3);
+    const fwColEnd = new Float32Array(FIREWORK_COUNT * 3);
+    const fwLife = new Float32Array(FIREWORK_COUNT);
+    const fwMaxLife = new Float32Array(FIREWORK_COUNT);
+    const fwSize = new Float32Array(FIREWORK_COUNT);
+    const fwDrag = new Float32Array(FIREWORK_COUNT);
+    const fwStrobe = new Float32Array(FIREWORK_COUNT); // >0.5 means crackle/strobe tail
+
+    let fwCursor = 0;
+    const rockets = []; // Rising shells before burst
+
+    const fwGeo = new THREE.BufferGeometry();
+    fwGeo.setAttribute('position', new THREE.BufferAttribute(fwPos, 3));
+    fwGeo.setAttribute('aColor', new THREE.BufferAttribute(fwCol, 3));
+    fwGeo.setAttribute('aSize', new THREE.BufferAttribute(fwSize, 1));
+    fwGeo.setAttribute('aAlpha', new THREE.BufferAttribute(new Float32Array(FIREWORK_COUNT), 1));
+
+    const fwMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() }
+      },
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aAlpha;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vColor = aColor;
+          vAlpha = aAlpha;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(aSize * (80.0 / max(-mv.z, 4.0)) * uPixelRatio, 0.0, 34.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          if (vAlpha <= 0.01) discard;
+          vec2 uv = gl_PointCoord - 0.5;
+          float r2 = dot(uv, uv);
+          if (r2 > 0.25) discard;
+          float core = exp(-r2 * 40.0);
+          float glow = exp(-r2 * 8.5) * 0.65;
+          vec3 c = mix(vColor, vec3(1.0, 0.99, 0.94), core * 0.72);
+          float a = (core * 1.2 + glow) * vAlpha;
+          gl_FragColor = vec4(c * a, a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const fwPoints = new THREE.Points(fwGeo, fwMat);
+    fwPoints.frustumCulled = false;
+    scene.add(fwPoints);
+
+    const FW_PALETTES = [
+      { c1: [1.0, 0.97, 0.85], c2: [1.0, 0.72, 0.18] }, // Champagne Gold Willow
+      { c1: [1.0, 0.42, 0.72], c2: [0.12, 0.96, 1.0] }, // Neon Rose -> Cyan
+      { c1: [0.35, 0.96, 1.0], c2: [0.68, 0.28, 1.0] }, // Electric Cyan -> Violet
+      { c1: [1.0, 0.88, 0.42], c2: [1.0, 0.22, 0.35] }, // Solar Gold -> Ruby
+      { c1: [0.88, 1.0, 0.75], c2: [0.06, 0.95, 0.65] },// Mint Star -> Emerald
+      { c1: [1.0, 0.95, 1.0],  c2: [1.0, 0.48, 0.92] }  // Diamond White -> Orchid
+    ];
+
+    function spawnFWParticle(x, y, z, vx, vy, vz, c1, c2, life, size, drag, strobe) {
+      const i = fwCursor;
+      fwCursor = (fwCursor + 1) % FIREWORK_COUNT;
+      const i3 = i * 3;
+      fwPos[i3] = x;     fwPos[i3 + 1] = y;     fwPos[i3 + 2] = z;
+      fwVel[i3] = vx;    fwVel[i3 + 1] = vy;    fwVel[i3 + 2] = vz;
+      fwCol[i3] = c1[0]; fwCol[i3 + 1] = c1[1]; fwCol[i3 + 2] = c1[2];
+      fwColEnd[i3] = c2[0]; fwColEnd[i3 + 1] = c2[1]; fwColEnd[i3 + 2] = c2[2];
+      fwLife[i] = life;
+      fwMaxLife[i] = life;
+      fwSize[i] = size;
+      fwDrag[i] = drag;
+      fwStrobe[i] = strobe;
+    }
+
+    function detonateFirework(x, y, z, scale = 1.0, forcedType = null) {
+      const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+      const types = ['chrysanthemum', 'willow', 'saturn', 'starburst', 'spiral', 'crackle'];
+      const type = forcedType || types[Math.floor(Math.random() * types.length)];
+      const burstCount = Math.floor((type === 'willow' ? 950 : 820) * scale);
+
+      audio.playBoom(Math.min(1.25, 0.72 * scale), x, type, z);
+
+      // Blazing center flash cluster
+      for (let k = 0; k < 40; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const e = Math.acos(2 * Math.random() - 1);
+        const sp = Math.random() * 4.5 * scale;
+        spawnFWParticle(
+          x, y, z,
+          Math.sin(e) * Math.cos(a) * sp, Math.sin(e) * Math.sin(a) * sp, Math.cos(e) * sp,
+          [1, 1, 0.96], pal.c1, 0.35 + Math.random() * 0.25, 4.6, 0.92, 0
+        );
+      }
+
+      const tiltA = (Math.random() - 0.5) * 1.1;
+      const tiltB = (Math.random() - 0.5) * 1.1;
+
+      for (let k = 0; k < burstCount; k++) {
+        let vx = 0, vy = 0, vz = 0;
+        let drag = 0.968;
+        let life = (1.5 + Math.random() * 1.1) * Math.sqrt(scale);
+        let size = 2.0 + Math.random() * 2.2;
+        let strobe = 0;
+        let c1 = pal.c1;
+        let c2 = pal.c2;
+
+        if (type === 'starburst') {
+          // 5-pointed Celestial New Year Star shell
+          const points = 5;
+          const t = (k / burstCount) * Math.PI * 2;
+          const sector = (t * points) / (Math.PI * 2);
+          const frac = sector - Math.floor(sector);
+          const tri = frac < 0.5 ? frac * 2.0 : (1.0 - frac) * 2.0; // 0 at valley -> 1 at star tip
+          const rStar = (0.42 + 0.58 * Math.pow(tri, 1.35)) * (17.5 + (Math.random() - 0.5) * 2.2) * scale;
+          const ang = t + Math.PI / 2;
+          vx = Math.cos(ang) * rStar;
+          vy = Math.sin(ang) * rStar;
+          vz = (Math.random() - 0.5) * 3.4 * scale;
+          c1 = [1.0, 0.97, 0.82];
+          c2 = [1.0, 0.72, 0.22];
+          drag = 0.964;
+          strobe = tri > 0.82 ? 1 : 0;
+        } else if (type === 'spiral') {
+          // 3D Cosmic Pinwheel / Galaxy Tourbillon
+          const arms = 3;
+          const arm = k % arms;
+          const u = (k / burstCount);
+          const ang = (arm / arms) * Math.PI * 2 + u * Math.PI * 3.4;
+          const sp = (4.5 + u * 16.5) * scale * (0.9 + Math.random() * 0.2);
+          vx = Math.cos(ang) * sp;
+          vy = Math.sin(ang) * sp;
+          vz = (u - 0.5) * 7.5 * scale + (Math.random() - 0.5) * 1.6;
+          c1 = [0.25, 0.96, 1.0];
+          c2 = [0.82, 0.35, 1.0];
+          drag = 0.97;
+          life = 1.85 + Math.random() * 1.0;
+        } else if (type === 'saturn' && k < burstCount * 0.45) {
+          const a = (k / (burstCount * 0.45)) * Math.PI * 2;
+          const sp = (16.5 + Math.random() * 2.5) * scale;
+          const rx = Math.cos(a) * sp;
+          const ry = Math.sin(a) * sp * 0.25;
+          const rz = Math.sin(a) * sp * 0.96;
+          vx = rx * Math.cos(tiltA) - ry * Math.sin(tiltA);
+          vy = rx * Math.sin(tiltA) + ry * Math.cos(tiltA);
+          vz = rz;
+          c1 = [1.0, 0.96, 0.82];
+          c2 = [0.15, 0.95, 1.0];
+        } else {
+          // Spherical shell (Chrysanthemum, Willow, Crackle, or Saturn core)
+          const u = Math.random() * 2 - 1;
+          const th = Math.random() * Math.PI * 2;
+          const sr = Math.sqrt(Math.max(0, 1 - u * u));
+          const shellJitter = type === 'willow' ? (0.45 + Math.random() * 0.65) : (0.82 + Math.random() * 0.26);
+          const speed = (type === 'willow' ? 14.0 : 17.5) * scale * shellJitter;
+          vx = Math.cos(th) * sr * speed;
+          vy = u * speed;
+          vz = Math.sin(th) * sr * speed;
+
+          if (type === 'willow') {
+            drag = 0.978;
+            life = 2.4 + Math.random() * 1.4;
+            c1 = [1.0, 0.96, 0.8];
+            c2 = [1.0, 0.55, 0.12];
+            strobe = Math.random() < 0.35 ? 1 : 0;
+          } else if (type === 'crackle') {
+            strobe = 1;
+            life = 1.6 + Math.random() * 1.1;
+          }
+        }
+
+        // Rotate planar shapes slightly in 3D for cinematic perspective
+        if (type === 'starburst' || type === 'spiral') {
+          const rz = vx * Math.sin(tiltB) + vz * Math.cos(tiltB);
+          vx = vx * Math.cos(tiltB) - vz * Math.sin(tiltB);
+          vz = rz;
+        }
+
+        spawnFWParticle(x, y, z, vx, vy, vz, c1, c2, life, size, drag, strobe);
+      }
+    }
+
+    function launchFireworkRocket(sx, sy, sz, tx, ty, tz, scale = 1.0, customFlightTime = null) {
+      const flightTime = customFlightTime !== null ? customFlightTime : (0.72 + Math.random() * 0.38);
+      audio.playLaunch(sx, flightTime);
+      rockets.push({
+        x: sx, y: sy, z: sz,
+        vx: (tx - sx) / flightTime,
+        vy: (ty - sy) / flightTime + 4.5 * flightTime,
+        vz: (tz - sz) / flightTime,
+        age: 0,
+        maxAge: flightTime,
+        scale
+      });
+    }
+
+    function triggerFinaleBarrage() {
+      showBanner('2027 GRAND FINALE', 'FIREWORKS BARRAGE');
+      state.chromaBoost = 1.1;
+      for (let k = 0; k < 7; k++) {
+        setTimeout(() => {
+          const tx = (k - 3) * 7.8 + (Math.random() - 0.5) * 4.0;
+          const ty = 4.0 + Math.random() * 13.5;
+          const tz = (Math.random() - 0.5) * 14.0;
+          launchFireworkRocket(tx * 0.5, -21, tz, tx, ty, tz, 1.05 + Math.random() * 0.45);
+        }, k * 190);
+      }
+    }
+
+    function updateFireworks(dt) {
+      // Update ascending rockets & emit glittering gold launch trails
+      for (let r = rockets.length - 1; r >= 0; r--) {
+        const rk = rockets[r];
+        rk.age += dt;
+        rk.vy -= 9.0 * dt;
+        rk.x += rk.vx * dt;
+        rk.y += rk.vy * dt;
+        rk.z += rk.vz * dt;
+
+        // Rising golden spark tail
+        for (let t = 0; t < 5; t++) {
+          spawnFWParticle(
+            rk.x + (Math.random() - 0.5) * 0.3,
+            rk.y + (Math.random() - 0.5) * 0.3,
+            rk.z + (Math.random() - 0.5) * 0.3,
+            (Math.random() - 0.5) * 1.8, -2.5 - Math.random() * 2.5, (Math.random() - 0.5) * 1.8,
+            [1.0, 0.94, 0.75], [1.0, 0.48, 0.12], 0.35 + Math.random() * 0.25, 2.2, 0.94, 0
+          );
+        }
+
+        if (rk.age >= rk.maxAge) {
+          detonateFirework(rk.x, rk.y, rk.z, rk.scale);
+          rockets.splice(r, 1);
+        }
+      }
+
+      // Integrate all 35,000 firework particles
+      const alphaArr = fwGeo.attributes.aAlpha.array;
+      const g = -6.2 * dt;
+      const dt60 = dt * 60.0;
+
+      for (let i = 0; i < FIREWORK_COUNT; i++) {
+        let life = fwLife[i];
+        if (life <= 0) {
+          alphaArr[i] = 0;
+          continue;
+        }
+        life -= dt;
+        fwLife[i] = life;
+        if (life <= 0) {
+          alphaArr[i] = 0;
+          continue;
+        }
+
+        const i3 = i * 3;
+        const drag = Math.pow(fwDrag[i], dt60);
+        fwVel[i3] *= drag;
+        fwVel[i3 + 1] = fwVel[i3 + 1] * drag + g;
+        fwVel[i3 + 2] *= drag;
+
+        fwPos[i3]     += fwVel[i3] * dt;
+        fwPos[i3 + 1] += fwVel[i3 + 1] * dt;
+        fwPos[i3 + 2] += fwVel[i3 + 2] * dt;
+
+        const norm = life / fwMaxLife[i]; // 1 -> 0
+        const fade = Math.pow(norm, 0.75);
+
+        // Smooth pyrotechnic cooling / color shift from core to tip
+        const tCol = 1.0 - norm;
+        if (tCol > 0.08 && tCol < 0.92) {
+          fwCol[i3]     += (fwColEnd[i3] - fwCol[i3]) * dt * 1.8;
+          fwCol[i3 + 1] += (fwColEnd[i3 + 1] - fwCol[i3 + 1]) * dt * 1.8;
+          fwCol[i3 + 2] += (fwColEnd[i3 + 2] - fwCol[i3 + 2]) * dt * 1.8;
+        }
+
+        // Crackle strobe near end of lifespan
+        let strobeMult = 1.0;
+        if (fwStrobe[i] > 0.5 && norm < 0.45) {
+          strobeMult = Math.sin(state.time * 48.0 + i * 3.1) > 0.15 ? 1.55 : 0.12;
+        }
+        alphaArr[i] = Math.min(1.0, fade * strobeMult);
+      }
+
+      fwGeo.attributes.position.needsUpdate = true;
+      fwGeo.attributes.aColor.needsUpdate = true;
+      fwGeo.attributes.aSize.needsUpdate = true;
+      fwGeo.attributes.aAlpha.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // LAYER 3: 10,000 HAND SPARKLER WAND & LIQUID LIGHT RIBBON PARTICLES
+    // =========================================================================
+    const spPos = new Float32Array(SPARKLER_COUNT * 3);
+    const spVel = new Float32Array(SPARKLER_COUNT * 3);
+    const spCol = new Float32Array(SPARKLER_COUNT * 3);
+    const spLife = new Float32Array(SPARKLER_COUNT);
+    const spMaxLife = new Float32Array(SPARKLER_COUNT);
+    const spAlpha = new Float32Array(SPARKLER_COUNT);
+    const spSize = new Float32Array(SPARKLER_COUNT);
+    let spCursor = 0;
+
+    const spGeo = new THREE.BufferGeometry();
+    spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+    spGeo.setAttribute('aColor', new THREE.BufferAttribute(spCol, 3));
+    spGeo.setAttribute('aSize', new THREE.BufferAttribute(spSize, 1));
+    spGeo.setAttribute('aAlpha', new THREE.BufferAttribute(spAlpha, 1));
+
+    const spPoints = new THREE.Points(spGeo, fwMat);
+    spPoints.frustumCulled = false;
+    scene.add(spPoints);
+
+    function emitSparkler(x, y, z, vx, vy, vz, count = 18, paletteMode = 'gold') {
+      for (let k = 0; k < count; k++) {
+        const i = spCursor;
+        spCursor = (spCursor + 1) % SPARKLER_COUNT;
+        const i3 = i * 3;
+        spPos[i3]     = x + (Math.random() - 0.5) * 0.45;
+        spPos[i3 + 1] = y + (Math.random() - 0.5) * 0.45;
+        spPos[i3 + 2] = z + (Math.random() - 0.5) * 0.45;
+        const a = Math.random() * Math.PI * 2;
+        const e = Math.acos(2 * Math.random() - 1);
+        const burst = 1.6 + Math.random() * 5.2;
+        spVel[i3]     = vx * 0.35 + Math.sin(e) * Math.cos(a) * burst;
+        spVel[i3 + 1] = vy * 0.35 + Math.sin(e) * Math.sin(a) * burst;
+        spVel[i3 + 2] = vz * 0.35 + Math.cos(e) * burst;
+
+        if (paletteMode === 'cyan') {
+          spCol[i3] = 0.25 + Math.random() * 0.4; spCol[i3 + 1] = 0.95; spCol[i3 + 2] = 1.0;
+        } else if (paletteMode === 'plasma') {
+          spCol[i3] = 1.0; spCol[i3 + 1] = 0.35 + Math.random() * 0.45; spCol[i3 + 2] = 0.95;
+        } else {
+          spCol[i3] = 1.0; spCol[i3 + 1] = 0.82 + Math.random() * 0.18; spCol[i3 + 2] = 0.35 + Math.random() * 0.45;
+        }
+        const l = 0.45 + Math.random() * 0.7;
+        spLife[i] = l;
+        spMaxLife[i] = l;
+        spSize[i] = 1.8 + Math.random() * 2.4;
+      }
+    }
+
+    function updateSparklers(dt) {
+      for (let i = 0; i < SPARKLER_COUNT; i++) {
+        let l = spLife[i];
+        if (l <= 0) {
+          spAlpha[i] = 0;
+          continue;
+        }
+        l -= dt;
+        spLife[i] = l;
+        if (l <= 0) {
+          spAlpha[i] = 0;
+          continue;
+        }
+        const i3 = i * 3;
+        spVel[i3] *= 0.95;
+        spVel[i3 + 1] = spVel[i3 + 1] * 0.95 - 5.2 * dt;
+        spVel[i3 + 2] *= 0.95;
+        spPos[i3]     += spVel[i3] * dt;
+        spPos[i3 + 1] += spVel[i3 + 1] * dt;
+        spPos[i3 + 2] += spVel[i3 + 2] * dt;
+        spAlpha[i] = Math.pow(l / spMaxLife[i], 0.85);
+      }
+      spGeo.attributes.position.needsUpdate = true;
+      spGeo.attributes.aColor.needsUpdate = true;
+      spGeo.attributes.aSize.needsUpdate = true;
+      spGeo.attributes.aAlpha.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // LAYER 4: 8,000 DEEP COSMOS STARDUST & RISING CHAMPAGNE BOKEH
+    // =========================================================================
+    const ambGeo = new THREE.BufferGeometry();
+    const ambPos = new Float32Array(AMBIENT_COUNT * 3);
+    const ambCol = new Float32Array(AMBIENT_COUNT * 3);
+    const ambSeed = new Float32Array(AMBIENT_COUNT * 3);
+    for (let i = 0; i < AMBIENT_COUNT; i++) {
+      const i3 = i * 3;
+      const isBokeh = i < 1200;
+      ambPos[i3]     = (Math.random() - 0.5) * (isBokeh ? 85 : 170);
+      ambPos[i3 + 1] = (Math.random() - 0.5) * (isBokeh ? 56 : 110);
+      ambPos[i3 + 2] = isBokeh ? (-10 + Math.random() * 44) : (-95 + Math.random() * 115);
+
+      const pick = Math.random();
+      if (pick < 0.45) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 0.54; }
+      else if (pick < 0.75) { ambCol[i3] = 0.45; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 1.0; }
+      else { ambCol[i3] = 0.86; ambCol[i3 + 1] = 0.55; ambCol[i3 + 2] = 1.0; }
+
+      ambSeed[i3]     = Math.random() * 6.283;
+      ambSeed[i3 + 1] = isBokeh ? (2.8 + Math.random() * 5.2) : (0.7 + Math.random() * 1.4);
+      ambSeed[i3 + 2] = isBokeh ? 1.0 : 0.0; // 1 = rising soft bokeh, 0 = distant twinkling star
+    }
+    ambGeo.setAttribute('position', new THREE.BufferAttribute(ambPos, 3));
+    ambGeo.setAttribute('aColor', new THREE.BufferAttribute(ambCol, 3));
+    ambGeo.setAttribute('aSeed', new THREE.BufferAttribute(ambSeed, 3));
+
+    const ambMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() }
+      },
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute vec3 aSeed;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vBokeh;
+        void main() {
+          vec3 p = position;
+          if (aSeed.z > 0.5) {
+            // Gently ascending champagne bokeh bubbles
+            p.y = mod(p.y + uTime * (0.9 + fract(aSeed.x) * 0.9) + 28.0, 56.0) - 28.0;
+            p.x += sin(uTime * 0.55 + aSeed.x) * 1.4;
+          }
+          vColor = aColor;
+          vBokeh = aSeed.z;
+          float tw = 0.45 + 0.55 * sin(uTime * (1.2 + fract(aSeed.x) * 2.5) + aSeed.x * 5.0);
+          vAlpha = aSeed.z > 0.5 ? (0.16 + 0.14 * tw) : (0.28 + 0.55 * tw);
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(aSeed.y * (75.0 / max(-mv.z, 8.0)) * uPixelRatio, 1.0, 38.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vAlpha;
+        varying float vBokeh;
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5;
+          float r = length(uv);
+          if (r > 0.5) discard;
+          float shape = vBokeh > 0.5
+            ? smoothstep(0.5, 0.34, r) * (0.65 + 0.35 * smoothstep(0.2, 0.42, r))
+            : exp(-r * r * 28.0);
+          gl_FragColor = vec4(vColor * shape * vAlpha, shape * vAlpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const ambPoints = new THREE.Points(ambGeo, ambMat);
+    ambPoints.frustumCulled = false;
+    scene.add(ambPoints);
+
+    // =========================================================================
+    // MEDIAPIPE HANDS — REAL-TIME HAND TRACKING & GESTURE TRANSFER ENGINE
+    // =========================================================================
+    let mpHands = null;
+    let webcamStream = null;
+    let handLoopRunning = false;
+    let isProcessingHandFrame = false;
+
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],
+      [0,5],[5,6],[6,7],[7,8],
+      [5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],
+      [13,17],[17,18],[18,19],[19,20],[0,17]
+    ];
+
+    function dist2D(a, b) {
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      return Math.hypot(dx, dy);
+    }
+
+    function classifyGesture(lm) {
+      const wrist = lm[0];
+      const palmSize = Math.max(0.04, dist2D(wrist, lm[9]));
+      const thumbIndex = dist2D(lm[4], lm[8]) / palmSize;
+
+      const idxExt = dist2D(wrist, lm[8])  > dist2D(wrist, lm[6])  * 1.12;
+      const midExt = dist2D(wrist, lm[12]) > dist2D(wrist, lm[10]) * 1.12;
+      const rngExt = dist2D(wrist, lm[16]) > dist2D(wrist, lm[14]) * 1.10;
+      const pnkExt = dist2D(wrist, lm[20]) > dist2D(wrist, lm[18]) * 1.08;
+      const extCount = (idxExt ? 1 : 0) + (midExt ? 1 : 0) + (rngExt ? 1 : 0) + (pnkExt ? 1 : 0);
+
+      if (thumbIndex < 0.36 && extCount >= 1) return 'PINCH';
+      if (extCount === 0) return 'FIST';
+      if (idxExt && !midExt && !rngExt && !pnkExt) return 'POINT';
+      if (idxExt && midExt && !rngExt && !pnkExt) return 'PEACE';
+      if (extCount >= 3) return 'OPEN';
+      return 'OPEN';
+    }
+
+    function landmarkToWorld(lm) {
+      // Mirror X so moving hand right moves 3D light right
+      const ndcX = (1.0 - lm.x) * 2.0 - 1.0;
+      const ndcY = -(lm.y * 2.0 - 1.0);
+      const aspect = window.innerWidth / window.innerHeight;
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+      const halfW = halfH * aspect;
+      const z = THREE.MathUtils.clamp(-(lm.z || 0) * 65.0, -14, 14);
+      return new THREE.Vector3(ndcX * halfW * 0.88, ndcY * halfH * 0.88, z);
+    }
+
+    function drawHandOverlay(results) {
+      handCtx.clearRect(0, 0, handOverlay.width, handOverlay.height);
+      if (!results.multiHandLandmarks) return;
+      const w = handOverlay.width;
+      const h = handOverlay.height;
+
+      results.multiHandLandmarks.forEach((lm, idx) => {
+        const stroke = idx === 0 ? '#00f5ff' : '#ffd97d';
+        handCtx.strokeStyle = stroke;
+        handCtx.lineWidth = 1.7;
+        handCtx.beginPath();
+        for (const [a, b] of HAND_CONNECTIONS) {
+          handCtx.moveTo((1 - lm[a].x) * w, lm[a].y * h);
+          handCtx.lineTo((1 - lm[b].x) * w, lm[b].y * h);
+        }
+        handCtx.stroke();
+
+        for (let i = 0; i < lm.length; i++) {
+          const isTip = (i === 4 || i === 8 || i === 12 || i === 16 || i === 20);
+          handCtx.fillStyle = isTip ? '#ffd97d' : '#ffffff';
+          handCtx.beginPath();
+          handCtx.arc((1 - lm[i].x) * w, lm[i].y * h, isTip ? 3.2 : 1.8, 0, Math.PI * 2);
+          handCtx.fill();
+        }
+      });
+    }
+
+    function onHandResults(results) {
+      drawHandOverlay(results);
+      const detected = results.multiHandLandmarks || [];
+      state.handsCount = detected.length;
+      const nowMs = performance.now();
+
+      for (let hIdx = 0; hIdx < 2; hIdx++) {
+        const hState = state.hands[hIdx];
+        const lm = detected[hIdx];
+        if (!lm) {
+          // If pinching hand just disappeared/released, pop firework
+          if (hState.active && hState.gesture === 'PINCH') {
+            detonateFirework(hState.pos.x, hState.pos.y, hState.pos.z, 1.15);
+          }
+          hState.active = false;
+          hState.gesture = 'NONE';
+          hState.swipeHistory.length = 0;
+          continue;
+        }
+
+        // Palm center (average of wrist + MCP knuckles)
+        const palmLm = {
+          x: (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5,
+          y: (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5,
+          z: (lm[0].z + lm[9].z) * 0.5
+        };
+        const worldPos = landmarkToWorld(palmLm);
+        const tipPos = landmarkToWorld(lm[8]);
+
+        if (!hState.active) {
+          hState.pos.copy(worldPos);
+          hState.prevPos.copy(worldPos);
+          hState.vel.set(0, 0, 0);
+        } else {
+          hState.prevPos.copy(hState.pos);
+          hState.pos.lerp(worldPos, 0.42);
+          hState.vel.subVectors(hState.pos, hState.prevPos);
+        }
+        hState.indexTip.lerp(tipPos, 0.55);
+        hState.active = true;
+
+        hState.prevGesture = hState.gesture;
+        hState.gesture = classifyGesture(lm);
+
+        // Record short motion window for reliable swipe-to-transfer detection
+        hState.swipeHistory.push({ x: 1.0 - palmLm.x, y: palmLm.y, t: nowMs });
+        while (hState.swipeHistory.length > 0 && nowMs - hState.swipeHistory[0].t > 180) {
+          hState.swipeHistory.shift();
+        }
+
+        // Primary hand gestures & transfers
+        if (hIdx === 0) {
+          // 1. SWIPE LEFT/RIGHT -> QUANTUM TRANSFER!
+          if (hState.swipeHistory.length >= 4 && nowMs - state.lastSwipeAt > 1150) {
+            const oldest = hState.swipeHistory[0];
+            const newest = hState.swipeHistory[hState.swipeHistory.length - 1];
+            const dx = newest.x - oldest.x;
+            const dy = newest.y - oldest.y;
+            const dtSec = Math.max(0.03, (newest.t - oldest.t) / 1000);
+            const speedX = dx / dtSec;
+            if (Math.abs(speedX) > 1.75 && Math.abs(dx) > 0.21 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              state.lastSwipeAt = nowMs;
+              const step = speedX > 0 ? 1 : -1;
+              triggerTransfer(state.targetScene + step, new THREE.Vector3(step, -dy * 1.5, 0.1));
+              emitSparkler(hState.pos.x, hState.pos.y, hState.pos.z, step * 18, 2, 0, 65, 'cyan');
+            }
+          }
+
+          // 2. PINCH -> RELEASE: Detonate custom 3D firework at your fingertips!
+          if (hState.prevGesture === 'PINCH' && hState.gesture !== 'PINCH') {
+            detonateFirework(hState.indexTip.x, hState.indexTip.y, hState.indexTip.z, 1.25);
+          }
+
+          // 3. FIST -> OPEN PALM: 2027 Supernova Shockwave + Barrage!
+          if (hState.prevGesture === 'FIST' && hState.gesture === 'OPEN') {
+            state.shockwaveTime = state.time;
+            state.shockwaveOrigin.copy(hState.pos);
+            state.chromaBoost = 1.2;
+            detonateFirework(hState.pos.x, hState.pos.y, hState.pos.z, 1.45, 'chrysanthemum');
+            audio.playTransferChime();
+            showBanner('HAND SUPERNOVA', '2027 SHOCKWAVE');
+          }
+
+          // 4. PEACE SIGN (✌️): Instant transfer to Firework Harbor!
+          if (hState.gesture === 'PEACE' && nowMs - state.lastPeaceAt > 2400) {
+            state.lastPeaceAt = nowMs;
+            if (state.targetScene !== 0) {
+              triggerTransfer(0, new THREE.Vector3(0, 1, 0));
+            } else {
+              triggerFinaleBarrage();
+            }
+          }
+
+          // 5. POINT (1 Finger): Continuous New Year Sparkler Wand!
+          if (hState.gesture === 'POINT') {
+            emitSparkler(
+              hState.indexTip.x, hState.indexTip.y, hState.indexTip.z,
+              hState.vel.x * 16, hState.vel.y * 16 + 3, hState.vel.z * 12,
+              28, 'gold'
+            );
+            if (Math.random() < 0.06) {
+              detonateFirework(hState.indexTip.x, hState.indexTip.y, hState.indexTip.z, 0.72);
+            }
+          } else if (hState.gesture === 'OPEN' && hState.vel.length() > 0.35) {
+            emitSparkler(
+              hState.pos.x, hState.pos.y, hState.pos.z,
+              hState.vel.x * 14, hState.vel.y * 14, hState.vel.z * 10,
+              14, 'cyan'
+            );
+          } else if (hState.gesture === 'PINCH') {
+            emitSparkler(hState.indexTip.x, hState.indexTip.y, hState.indexTip.z, 0, 0, 0, 12, 'plasma');
+          }
+        }
+      }
+
+      // BIMANUAL TWO-HAND MAGIC: Responsive Clap Detection for Grand Finale!
+      if (state.handsCount === 2) {
+        const lm0 = detected[0];
+        const lm1 = detected[1];
+        const p0 = { x: (lm0[0].x + lm0[9].x) * 0.5, y: (lm0[0].y + lm0[9].y) * 0.5 };
+        const p1 = { x: (lm1[0].x + lm1[9].x) * 0.5, y: (lm1[0].y + lm1[9].y) * 0.5 };
+        const rawDist = dist2D(p0, p1);
+
+        state.twoHandHistory.push({ d: rawDist, t: nowMs });
+        while (state.twoHandHistory.length > 0 && nowMs - state.twoHandHistory[0].t > 550) {
+          state.twoHandHistory.shift();
+        }
+        let maxRecentDist = rawDist;
+        for (let k = 0; k < state.twoHandHistory.length; k++) {
+          if (state.twoHandHistory[k].d > maxRecentDist) maxRecentDist = state.twoHandHistory[k].d;
+        }
+
+        // Fire clap when hands come close (<0.21) after being apart (>0.26) within the last 550ms
+        const closedEnough = rawDist < 0.21 && (maxRecentDist - rawDist) > 0.08 && maxRecentDist > 0.26;
+        if (closedEnough && nowMs - state.lastClapAt > 1300) {
+          state.lastClapAt = nowMs;
+          state.twoHandHistory.length = 0;
+          state.shockwaveTime = state.time;
+          state.shockwaveOrigin.addVectors(state.hands[0].pos, state.hands[1].pos).multiplyScalar(0.5);
+          emitSparkler(state.shockwaveOrigin.x, state.shockwaveOrigin.y, state.shockwaveOrigin.z, 0, 8, 0, 70, 'gold');
+          triggerTransfer(state.targetScene + 1, new THREE.Vector3(0, 1, 0));
+          triggerFinaleBarrage();
+        }
+        state.prevTwoHandDist = rawDist;
+        gestureLabel.textContent = '2 HANDS · CLAP FINALE';
+      } else {
+        // Also catch claps where hands briefly overlap/occlude into 1 detected hand right on impact!
+        if (state.handsCount === 1 && state.twoHandHistory.length >= 2 && nowMs - state.lastClapAt > 1300) {
+          const lastEntry = state.twoHandHistory[state.twoHandHistory.length - 1];
+          let maxRecentDist = 0;
+          for (let k = 0; k < state.twoHandHistory.length; k++) {
+            if (state.twoHandHistory[k].d > maxRecentDist) maxRecentDist = state.twoHandHistory[k].d;
+          }
+          if (nowMs - lastEntry.t < 200 && lastEntry.d < 0.25 && maxRecentDist > 0.30 && (maxRecentDist - lastEntry.d) > 0.08) {
+            state.lastClapAt = nowMs;
+            state.twoHandHistory.length = 0;
+            state.shockwaveTime = state.time;
+            state.shockwaveOrigin.copy(state.hands[0].pos);
+            emitSparkler(state.shockwaveOrigin.x, state.shockwaveOrigin.y, state.shockwaveOrigin.z, 0, 8, 0, 70, 'gold');
+            triggerTransfer(state.targetScene + 1, new THREE.Vector3(0, 1, 0));
+            triggerFinaleBarrage();
+          }
+        }
+        while (state.twoHandHistory.length > 0 && nowMs - state.twoHandHistory[0].t > 350) {
+          state.twoHandHistory.shift();
+        }
+
+        if (state.handsCount === 1) {
+          const g = state.hands[0].gesture;
+          const labels = {
+            OPEN: 'OPEN PALM · FIELD',
+            PINCH: 'PINCH · CHARGE FIREWORK',
+            FIST: 'FIST · IMPLODE CORE',
+            POINT: 'POINT · SPARKLER WAND',
+            PEACE: 'PEACE · FIREWORK HARBOR'
+          };
+          gestureLabel.textContent = labels[g] || 'TRACKING HAND';
+        } else {
+          gestureLabel.textContent = 'SHOW HAND TO CAMERA';
+        }
+      }
+    }
+
+    async function toggleHandTracking() {
+      if (state.handTrackingActive) {
+        stopHandTracking();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Webcam access requires a modern browser on localhost or HTTPS.');
+        return;
+      }
+      if (typeof window.Hands === 'undefined') {
+        showToast('MediaPipe Hands failed to load from CDN. Check your internet connection.');
+        return;
+      }
+
+      handBtnLabel.textContent = '⏳ Starting Camera...';
+      handPip.classList.add('visible');
+      gestureLabel.textContent = 'STARTING CAMERA...';
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+          audio: false
+        });
+        webcamVideo.srcObject = webcamStream;
+        await webcamVideo.play();
+        gestureLabel.textContent = 'LOADING HAND MODEL...';
+
+        if (!mpHands) {
+          mpHands = new window.Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+          });
+          mpHands.setOptions({
+            maxNumHands: 2,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.62,
+            minTrackingConfidence: 0.58
+          });
+          mpHands.onResults(onHandResults);
+        }
+
+        state.handTrackingActive = true;
+        handLoopRunning = true;
+        handDot.style.display = 'inline-block';
+        handBtnLabel.textContent = 'Hand Tracking Live';
+        handBtn.classList.add('active');
+        showToast('Hand Tracking Active! Swipe to transfer, pinch & release for fireworks, or make a fist → open for a 2027 Supernova.');
+
+        const pumpFrame = async () => {
+          if (!handLoopRunning) return;
+          if (!isProcessingHandFrame && webcamVideo.readyState >= 2) {
+            isProcessingHandFrame = true;
+            try {
+              await mpHands.send({ image: webcamVideo });
+            } catch (err) {
+              console.warn('MediaPipe frame warning:', err);
+            }
+            isProcessingHandFrame = false;
+          }
+          requestAnimationFrame(pumpFrame);
+        };
+        requestAnimationFrame(pumpFrame);
+      } catch (err) {
+        console.error(err);
+        handPip.classList.remove('visible');
+        handBtnLabel.textContent = '✋ Enable Hand Tracking';
+        const reason = err && err.name ? `${err.name}: ${err.message || ''}` : 'Camera permission denied or unavailable.';
+        showToast(`Webcam error (${reason}). Check browser camera permission on localhost!`, 5500);
+      }
+    }
+
+    function stopHandTracking() {
+      handLoopRunning = false;
+      state.handTrackingActive = false;
+      state.handsCount = 0;
+      state.hands[0].active = false;
+      state.hands[1].active = false;
+      state.targetScale = 1.0;
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(t => t.stop());
+        webcamStream = null;
+      }
+      webcamVideo.srcObject = null;
+      handPip.classList.remove('visible');
+      handDot.style.display = 'none';
+      handBtnLabel.textContent = '✋ Enable Hand Tracking';
+      handBtn.classList.remove('active');
+    }
+
+    // =========================================================================
+    // POINTER / MOUSE / TOUCH / KEYBOARD INTERACTION (Always Active!)
+    // =========================================================================
+    function screenToWorld(clientX, clientY) {
+      const ndcX = (clientX / window.innerWidth) * 2 - 1;
+      const ndcY = -(clientY / window.innerHeight) * 2 + 1;
+      const aspect = window.innerWidth / window.innerHeight;
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+      const halfW = halfH * aspect;
+      return new THREE.Vector3(ndcX * halfW * 0.92, ndcY * halfH * 0.92, 0);
+    }
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const w = screenToWorld(e.clientX, e.clientY);
+      state.pointerPrevWorld.copy(state.pointerWorld);
+      state.pointerWorld.copy(w);
+      state.pointerVel.subVectors(state.pointerWorld, state.pointerPrevWorld);
+      state.pointerActive = true;
+
+      // Subtle cinematic 3D parallax camera orbit
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      state.cameraTargetRotY = nx * 0.34;
+      state.cameraTargetRotX = ny * 0.22;
+
+      if (state.pointerVel.length() > 0.22) {
+        emitSparkler(
+          w.x, w.y, w.z,
+          state.pointerVel.x * 12, state.pointerVel.y * 12, 0,
+          state.pointerDown ? 26 : 10,
+          state.pointerDown ? 'plasma' : 'gold'
+        );
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      const w = screenToWorld(e.clientX, e.clientY);
+      state.pointerWorld.copy(w);
+      state.pointerDown = true;
+      state.pointerHoldTime = 0;
+      state.pointerActive = true;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!state.pointerDown) return;
+      const chargeScale = THREE.MathUtils.clamp(0.92 + state.pointerHoldTime * 0.65, 0.92, 1.85);
+      const tx = state.pointerWorld.x;
+      const ty = state.pointerWorld.y;
+      const tz = state.pointerWorld.z;
+      // Launch a crisp rising firework rocket (with swish!) up to the clicked point, then explode!
+      launchFireworkRocket(tx * 0.6, -22, tz, tx, ty, tz, chargeScale, 0.46);
+      if (state.pointerHoldTime > 0.55) {
+        setTimeout(() => {
+          state.shockwaveTime = state.time;
+          state.shockwaveOrigin.set(tx, ty, tz);
+          state.chromaBoost = 0.85;
+        }, 460);
+      }
+      state.pointerDown = false;
+      state.pointerHoldTime = 0;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        triggerTransfer(state.targetScene + 1);
+      } else if (e.code === 'ArrowRight') {
+        triggerTransfer(state.targetScene + 1, new THREE.Vector3(1, 0, 0));
+      } else if (e.code === 'ArrowLeft') {
+        triggerTransfer(state.targetScene - 1, new THREE.Vector3(-1, 0, 0));
+      } else if (e.key === 'f' || e.key === 'F') {
+        triggerFinaleBarrage();
+      } else if (e.key === 'h' || e.key === 'H') {
+        toggleUI();
+      } else if (e.key >= '1' && e.key <= '4') {
+        triggerTransfer(Number(e.key) - 1);
+      }
+    });
+
+    // =========================================================================
+    // UI BUTTON WIRING
+    // =========================================================================
+    handBtn.addEventListener('click', toggleHandTracking);
+
+    document.querySelectorAll('.scene-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        triggerTransfer(Number(btn.dataset.scene));
+      });
+    });
+
+    document.getElementById('barrage-btn').addEventListener('click', triggerFinaleBarrage);
+
+    const autoshowBtn = document.getElementById('autoshow-btn');
+    autoshowBtn.addEventListener('click', () => {
+      state.autoShow = !state.autoShow;
+      autoshowBtn.classList.toggle('active', state.autoShow);
+      autoshowBtn.textContent = state.autoShow ? '✨ Auto-Transfer' : '⏸ Auto Paused';
+    });
+
+    const soundBtn = document.getElementById('sound-btn');
+    soundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundBtn.classList.toggle('active', state.soundEnabled);
+      soundBtn.textContent = state.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+      if (state.soundEnabled) {
+        audio.init();
+        audio.playTransferChime();
+      }
+    });
+
+    const densitySelect = document.getElementById('density-select');
+    densitySelect.addEventListener('change', (e) => {
+      const nextCount = Number(e.target.value);
+      showToast(`Rebuilding ${(nextCount + FIREWORK_COUNT + SPARKLER_COUNT + AMBIENT_COUNT).toLocaleString()} particle universe...`, 2000);
+      setTimeout(() => initMorphSystem(nextCount), 30);
+    });
+
+    const hudEl = document.getElementById('hud');
+    function toggleUI() {
+      state.uiHidden = !state.uiHidden;
+      hudEl.classList.toggle('hidden-ui', state.uiHidden);
+    }
+    document.getElementById('hide-ui-btn').addEventListener('click', toggleUI);
+    document.getElementById('unhide-btn').addEventListener('click', toggleUI);
+
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+
+      const dpr = renderer.getPixelRatio();
+      rtWidth = Math.max(2, Math.floor(w * dpr));
+      rtHeight = Math.max(2, Math.floor(h * dpr));
+      rtScene.setSize(rtWidth, rtHeight);
+      rtTrailA.setSize(rtWidth, rtHeight);
+      rtTrailB.setSize(rtWidth, rtHeight);
+      rtBloomA.setSize(Math.max(2, rtWidth >> 2), Math.max(2, rtHeight >> 2));
+      rtBloomB.setSize(Math.max(2, rtWidth >> 2), Math.max(2, rtHeight >> 2));
+      blurMat.uniforms.uResolution.value.set(Math.max(2, rtWidth >> 2), Math.max(2, rtHeight >> 2));
+      morphUniforms.uPixelRatio.value = dpr;
+      fwMat.uniforms.uPixelRatio.value = dpr;
+      ambMat.uniforms.uPixelRatio.value = dpr;
+    });
+
+    // =========================================================================
+    // =========================================================================
+    // INITIALIZE SCENE & LAUNCH OPENING CELEBRATION
+    // =========================================================================
+    audio.prefetch();
+    initMorphSystem(MORPH_COUNT);
+
+    // Opening celebratory fireworks salvo
+    setTimeout(() => {
+      launchFireworkRocket(-18, -20, -4, -14, 10, -4, 1.1);
+      launchFireworkRocket(18, -20, -4, 14, 11, -3, 1.15);
+    }, 350);
+    setTimeout(() => {
+      launchFireworkRocket(0, -21, -6, 0, 14, -5, 1.35);
+    }, 950);
+
+    // =========================================================================
+    // MAIN 60FPS ANIMATION & MULTI-PASS BLOOM RENDER LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+    let fpsFrames = 0;
+    let fpsAccum = 0;
+    let ambientFireworkTimer = 0;
+    let swapTrail = false;
+
+    window.__NY2027 = {state};
+
+    function renderFrame(now, forcedDt = null) {
+      const dt = forcedDt !== null ? forcedDt : Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      state.time += dt;
+
+      // FPS counter
+      fpsFrames++;
+      fpsAccum += dt;
+      if (fpsAccum >= 0.5) {
+        if (fpsPill) fpsPill.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
+        fpsFrames = 0;
+        fpsAccum = 0;
+      }
+
+      // Morph transfer progress
+      if (state.isMorphing) {
+        state.morphElapsed += dt;
+        state.morphProgress = Math.min(1.0, state.morphElapsed / state.morphDuration);
+        if (state.morphProgress >= 1.0) {
+          state.isMorphing = false;
+          state.currentScene = state.targetScene;
+        }
+      }
+
+      // Auto-transfer choreography
+      if (state.autoShow && !state.isMorphing) {
+        state.autoTimer += dt;
+        if (state.autoTimer >= state.autoInterval) {
+          state.morphDuration = 2.35;
+          triggerTransfer(state.targetScene + 1);
+        }
+      }
+
+      // Ambient New Year fireworks cadence (extra intense during Firework Harbor scene!)
+      ambientFireworkTimer += dt;
+      const fwInterval = state.targetScene === 0 ? 0.85 : 2.35;
+      if (ambientFireworkTimer >= fwInterval) {
+        ambientFireworkTimer = 0;
+        const tx = (Math.random() - 0.5) * 44;
+        const ty = 4 + Math.random() * 14;
+        const tz = -12 + Math.random() * 18;
+        launchFireworkRocket(tx * 0.65, -22, tz, tx, ty, tz, 0.85 + Math.random() * 0.45);
+      }
+
+      // Pointer hold charge sparks
+      if (state.pointerDown) {
+        state.pointerHoldTime += dt;
+        emitSparkler(state.pointerWorld.x, state.pointerWorld.y, state.pointerWorld.z, 0, 0, 0, 14, 'plasma');
+      }
+
+      // Update Hand / Pointer Shader Uniforms
+      state.universeScale += (state.targetScale - state.universeScale) * Math.min(1, dt * 6.0);
+      if (state.handTrackingActive && state.hands[0].active) {
+        const h0 = state.hands[0];
+        morphUniforms.uHandA.value.copy(h0.pos);
+        morphUniforms.uHandAVel.value.copy(h0.vel);
+        morphUniforms.uHandAStrength.value += (1.0 - morphUniforms.uHandAStrength.value) * 0.25;
+        morphUniforms.uHandAMode.value = h0.gesture === 'FIST' ? 2.0 : (h0.gesture === 'PINCH' ? 1.0 : 0.0);
+
+        // Gentle stereoscopic camera tilt from hand position
+        state.cameraTargetRotY = THREE.MathUtils.clamp(h0.pos.x * 0.015, -0.42, 0.42);
+        state.cameraTargetRotX = THREE.MathUtils.clamp(-h0.pos.y * 0.014, -0.28, 0.28);
+
+        if (state.hands[1].active) {
+          morphUniforms.uHandB.value.copy(state.hands[1].pos);
+          morphUniforms.uHandBStrength.value += (1.0 - morphUniforms.uHandBStrength.value) * 0.25;
+        } else {
+          morphUniforms.uHandBStrength.value *= 0.85;
+        }
+      } else if (state.pointerActive) {
+        morphUniforms.uHandA.value.copy(state.pointerWorld);
+        morphUniforms.uHandAVel.value.copy(state.pointerVel);
+        morphUniforms.uHandAStrength.value += (0.85 - morphUniforms.uHandAStrength.value) * 0.18;
+        morphUniforms.uHandAMode.value = state.pointerDown ? 1.0 : 0.0;
+        morphUniforms.uHandBStrength.value *= 0.85;
+      } else {
+        morphUniforms.uHandAStrength.value *= 0.9;
+        morphUniforms.uHandBStrength.value *= 0.9;
+      }
+
+      // Update camera cinematic drift & parallax (auto-pulls back on portrait/9:16 screens to fit the scene)
+      state.cameraRotX += (state.cameraTargetRotX - state.cameraRotX) * Math.min(1, dt * 3.5);
+      state.cameraRotY += (state.cameraTargetRotY - state.cameraRotY) * Math.min(1, dt * 3.5);
+      const driftX = Math.sin(state.time * 0.24) * 3.8;
+      const driftY = Math.cos(state.time * 0.19) * 1.4;
+      const portraitBoost = camera.aspect < 1.0 ? (0.88 / Math.max(camera.aspect, 0.50)) : 1.0;
+      const camRadius = 58.0 * portraitBoost;
+      camera.position.x = Math.sin(state.cameraRotY) * camRadius + driftX;
+      camera.position.y = Math.sin(state.cameraRotX) * camRadius * 0.6 + driftY + 1.0;
+      camera.position.z = Math.cos(state.cameraRotY) * camRadius;
+      camera.lookAt(0, 0.5, 0);
+
+      // Update uniforms & dynamic particle layers
+      morphUniforms.uTime.value = state.time;
+      morphUniforms.uMorph.value = state.morphProgress;
+      morphUniforms.uScale.value = state.universeScale;
+      morphUniforms.uShockwaveOrigin.value.copy(state.shockwaveOrigin);
+      morphUniforms.uShockwaveAge.value = state.time - state.shockwaveTime;
+      ambMat.uniforms.uTime.value = state.time;
+
+      // Subtle chromatic aberration surges during transfer or shockwave
+      const morphPulse = Math.sin(state.morphProgress * Math.PI);
+      state.chromaBoost = Math.max(0, state.chromaBoost - dt * 0.9);
+      compositeMat.uniforms.uChroma.value = morphPulse * 0.85 + state.chromaBoost;
+      compositeMat.uniforms.uTime.value = state.time;
+
+      updateFireworks(dt);
+      updateSparklers(dt);
+
+      // ----- MULTI-PASS POST-PROCESSING RENDER -----
+      // 1. Render 3D particles into rtScene
+      renderer.setRenderTarget(rtScene);
+      renderer.clear();
+      renderer.render(scene, camera);
+
+      // 2. Accumulate silky long-exposure light trails (ping-pong rtTrailA <-> rtTrailB)
+      const prevTrail = swapTrail ? rtTrailA : rtTrailB;
+      const currTrail = swapTrail ? rtTrailB : rtTrailA;
+      swapTrail = !swapTrail;
+
+      trailMat.uniforms.tCurrent.value = rtScene.texture;
+      trailMat.uniforms.tPrev.value = prevTrail.texture;
+      trailMat.uniforms.uDecay.value = state.isMorphing ? 0.86 : 0.78;
+      postQuad.material = trailMat;
+      renderer.setRenderTarget(currTrail);
+      renderer.render(postScene, postCam);
+
+      // 3. Separable Gaussian Bloom (Horizontal -> Vertical)
+      blurMat.uniforms.tInput.value = currTrail.texture;
+      blurMat.uniforms.uDirection.value.set(1.6, 0.0);
+      postQuad.material = blurMat;
+      renderer.setRenderTarget(rtBloomA);
+      renderer.render(postScene, postCam);
+
+      blurMat.uniforms.tInput.value = rtBloomA.texture;
+      blurMat.uniforms.uDirection.value.set(0.0, 1.6);
+      renderer.setRenderTarget(rtBloomB);
+      renderer.render(postScene, postCam);
+
+      // Second soft wide bloom pass for ethereal glowing halo
+      blurMat.uniforms.tInput.value = rtBloomB.texture;
+      blurMat.uniforms.uDirection.value.set(3.2, 0.0);
+      renderer.setRenderTarget(rtBloomA);
+      renderer.render(postScene, postCam);
+
+      blurMat.uniforms.tInput.value = rtBloomA.texture;
+      blurMat.uniforms.uDirection.value.set(0.0, 3.2);
+      renderer.setRenderTarget(rtBloomB);
+      renderer.render(postScene, postCam);
+
+      // 4. Final Composite to Screen (ACES Filmic + Velvet Sky + Bloom + Spectral Transfer Fringe)
+      compositeMat.uniforms.tScene.value = currTrail.texture;
+      compositeMat.uniforms.tBloom.value = rtBloomB.texture;
+      postQuad.material = compositeMat;
+      renderer.setRenderTarget(null);
+      renderer.render(postScene, postCam);
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      renderFrame(now, null);
+    }
+
+    requestAnimationFrame(animate);
+  })();
+  </script>
+</body>
+</html>
