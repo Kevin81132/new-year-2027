@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <script src="schedule.js?v=36"></script>
   <title>2027 — Ethereal New Year Particle Transfer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -465,7 +464,143 @@
       color: #fff;
     }
 
-    @media (max-width: 1160px) { .subtitle { display:none; } }
+    /* Live 2027 Countdown & Clock Bar */
+    #countdown-bar {
+      position: absolute;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(8, 11, 24, 0.58);
+      border: 1px solid rgba(255, 217, 125, 0.24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 200, 90, 0.08);
+      white-space: nowrap;
+      transition: all 0.35s ease;
+    }
+
+    #countdown-bar.urgent {
+      border-color: rgba(0, 245, 255, 0.72);
+      box-shadow: 0 0 36px rgba(0, 245, 255, 0.32), 0 0 18px rgba(255, 217, 125, 0.25);
+      background: rgba(10, 16, 36, 0.78);
+    }
+
+    #countdown-bar.celebrating {
+      border-color: rgba(255, 217, 125, 0.9);
+      box-shadow: 0 0 42px rgba(255, 210, 90, 0.45);
+      background: linear-gradient(135deg, rgba(255, 200, 80, 0.22), rgba(255, 70, 140, 0.2));
+    }
+
+    .cd-clock {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding-right: 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cd-clock-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cd-clock-time {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d8f8ff;
+      letter-spacing: 0.06em;
+    }
+
+    .cd-units {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 34px;
+    }
+
+    .cd-num {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 0%, #ffd97d 75%, #ff9f1c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #countdown-bar.urgent .cd-num {
+      background: linear-gradient(180deg, #ffffff 0%, #7bf6ff 65%, #ffd97d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cd-lbl {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 8px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cd-sep {
+      font-family: 'Space Grotesk', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: rgba(255, 217, 125, 0.45);
+      margin-top: -8px;
+    }
+
+    .cd-celebrate-text {
+      display: none;
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      background: linear-gradient(90deg, #fff8dc 0%, #ffd97d 45%, #00f5ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #countdown-bar.celebrating .cd-units { display: none; }
+    #countdown-bar.celebrating .cd-celebrate-text { display: inline-block; }
+
+    .cd-test-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 217, 125, 0.36);
+      background: rgba(255, 217, 125, 0.12);
+      color: #fff3d1;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cd-test-btn:hover {
+      border-color: rgba(0, 245, 255, 0.8);
+      background: rgba(0, 245, 255, 0.18);
+      color: #ffffff;
+    }
+
     @media (max-width: 980px) {
       .top-left { top: 14px; left: 14px; }
       .top-right { top: 14px; right: 14px; gap: 6px; max-width: calc(100vw - 150px); }
@@ -473,6 +608,9 @@
       .scene-btn, .action-chip { padding: 6px 11px; font-size: 11px; }
       .year-badge { font-size: 22px; }
       .subtitle { display: none; }
+      #countdown-bar { top: 68px; padding: 6px 12px; gap: 10px; }
+      .cd-clock { display: none; }
+      .cd-num { font-size: 16px; }
       #hand-pip { width: 170px; bottom: 104px; right: 12px; }
       .pip-legend { display: none; }
       .hint-line { display: none; }
@@ -518,12 +656,33 @@
       </button>
     </div>
 
+    <!-- Live 2027 Countdown & Local Clock -->
+    <div id="countdown-bar" class="hud-panel">
+      <div class="cd-clock">
+        <span class="cd-clock-label" id="cd-date-label">LOCAL TIME</span>
+        <span class="cd-clock-time" id="cd-local-time">00:00:00</span>
+      </div>
+      <div class="cd-units">
+        <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-lbl">DAYS</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-lbl">HRS</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-lbl">MIN</span></div>
+        <span class="cd-sep">:</span>
+        <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-lbl">SEC</span></div>
+      </div>
+      <span class="cd-celebrate-text">✦ HAPPY NEW YEAR 2027 ✦</span>
+    </div>
+
+    <!-- Bottom Formation Dock -->
     <div class="bottom-dock hud-panel">
       <div class="dock-bar" id="scene-dock">
-        <button class="scene-btn active" data-scene="0">Firework Harbor</button>
-        <button class="scene-btn" data-scene="1">Champagne Toast</button>
-        <button class="scene-btn" data-scene="2">Sky Lanterns</button>
-        <button class="scene-btn" data-scene="3">Quantum Portal</button>
+        <button class="scene-btn active" data-scene="0">2027 Monument</button>
+        <button class="scene-btn" data-scene="1">Midnight Clock</button>
+        <button class="scene-btn" data-scene="2">Firework Harbor</button>
+        <button class="scene-btn" data-scene="3">Champagne Toast</button>
+        <button class="scene-btn" data-scene="4">Sky Lanterns</button>
+        <button class="scene-btn" data-scene="5">Quantum Portal</button>
         <div class="dock-divider"></div>
         <button class="action-chip" id="barrage-btn">🎆 Finale Barrage</button>
       </div>
@@ -547,7 +706,7 @@
         <div><span>Open Palm:</span> Liquid Starlight Field</div>
         <div><span>Pinch → Release:</span> Detonate Firework</div>
         <div><span>Fist → Open:</span> 2027 Supernova</div>
-        <div><span>1 Finger:</span> Sparkler Wand &nbsp;|&nbsp; <span>✌️:</span> Firework Harbor</div>
+        <div><span>1 Finger:</span> Sparkler Wand &nbsp;|&nbsp; <span>✌️:</span> 2027</div>
         <div><span>2 Hands:</span> Clap for Grand Finale</div>
       </div>
     </div>
@@ -570,9 +729,11 @@
     let MORPH_COUNT = 120000;      // Main morphing sculpture swarm (configurable up to 200K!)
     const FIREWORK_COUNT = 35000;  // Dedicated ballistic 3D pyrotechnic particles
     const SPARKLER_COUNT = 10000;  // Fingertip / cursor sparkler ribbons
-    const AMBIENT_COUNT = 8000;    // Deep cosmos stardust & champagne bokeh
+    const AMBIENT_COUNT = 32000;   // Panoramic aurora, city skyline, sky lanterns, stardust & bokeh
 
     const SCENE_META = [
+      { name: '2027 Monument',   kicker: 'WELCOME TO THE FUTURE',  palette: 'GOLD & STARLIGHT' },
+      { name: 'Midnight Clock',  kicker: 'COUNTDOWN 00:00:00',     palette: 'ASTRAL BRASS & CYAN' },
       { name: 'Firework Harbor', kicker: 'PYROTECHNIC SYMPHONY',   palette: 'HARBOR REFLECTION' },
       { name: 'Champagne Toast', kicker: 'EFFERVESCENT SPLASH',    palette: 'CRYSTAL & ROSÉ GOLD' },
       { name: 'Sky Lanterns',    kicker: 'WISHES FOR 2027',        palette: 'AURORA & EMBER' },
@@ -1015,11 +1176,15 @@
 
           vec3 bloomCol = texture2D(tBloom, vUv).rgb;
 
-          // Deep atmospheric midnight gradient sky with subtle aurora breath
+          // Deep atmospheric midnight gradient sky with subtle aurora & cosmic nebula breath
           float skyGrad = smoothstep(0.0, 1.0, vUv.y);
-          vec3 bg = mix(vec3(0.014, 0.016, 0.048), vec3(0.006, 0.008, 0.022), skyGrad);
-          float horizonGlow = exp(-pow((vUv.y - 0.18) * 5.0, 2.0)) * 0.045;
-          bg += vec3(0.18, 0.09, 0.25) * horizonGlow * (0.85 + 0.15 * sin(uTime * 0.5));
+          vec3 bg = mix(vec3(0.018, 0.022, 0.068), vec3(0.008, 0.010, 0.032), skyGrad);
+          float horizonGlow = exp(-pow((vUv.y - 0.18) * 4.2, 2.0)) * 0.085;
+          bg += vec3(0.24, 0.11, 0.34) * horizonGlow * (0.85 + 0.15 * sin(uTime * 0.5));
+          // Soft diagonal Milky-Way / aurora wash filling the upper corners
+          float diag = sin((vUv.x * 2.6 + vUv.y * 1.9) + uTime * 0.12) * 0.5 + 0.5;
+          float cornerNebula = smoothstep(0.22, 0.85, vUv.y) * (0.5 + 0.5 * cos((vUv.x - 0.5) * 3.1));
+          bg += mix(vec3(0.02, 0.09, 0.14), vec3(0.11, 0.04, 0.18), diag) * cornerNebula * 0.28;
 
           vec3 hdr = bg + baseCol * 1.08 + bloomCol * 0.78;
           vec3 mapped = aces(hdr);
@@ -1036,7 +1201,7 @@
     postScene.add(postQuad);
 
     // =========================================================================
-    // FORMATION GENERATORS — 4 RICH 3D NEW YEAR 2027 PARTICLE SCULPTURES
+    // FORMATION GENERATORS — 6 RICH 3D NEW YEAR 2027 PARTICLE SCULPTURES
     // =========================================================================
     function createEmptyFormation(count) {
       return {
@@ -1061,7 +1226,225 @@
     }
 
     // -------------------------------------------------------------------------
-    // FORMATION 0: FIREWORK HARBOR (7 Layered 3D Aerial Blossoms + Water Reflection)
+    // FORMATION 0: 2027 MONUMENT (Volumetric 3D Extruded Typography + Orbital Halos)
+    // -------------------------------------------------------------------------
+    function build2027Monument(count) {
+      const f = createEmptyFormation(count);
+      // Sample high-resolution offscreen canvas for crisp, sculpted "2027" + "HAPPY NEW YEAR"
+      const cw = 1200, ch = 460;
+      const cv = document.createElement('canvas');
+      cv.width = cw;
+      cv.height = ch;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Main 2027 bold monument lettering
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 265px "Cinzel", Georgia, serif';
+      ctx.fillText('2027', cw / 2, ch * 0.44);
+
+      // Subtle golden outline glow pass for rich beveled density
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffdd88';
+      ctx.strokeText('2027', cw / 2, ch * 0.44);
+
+      // Subtitle
+      ctx.font = '600 44px "Space Grotesk", Arial, sans-serif';
+      ctx.fillStyle = '#88eeff';
+      ctx.fillText('H A P P Y   N E W   Y E A R', cw / 2, ch * 0.80);
+
+      const img = ctx.getImageData(0, 0, cw, ch).data;
+      const mainPts = [];
+      const subPts = [];
+      for (let y = 0; y < ch; y += 2) {
+        for (let x = 0; x < cw; x += 2) {
+          const idx = (y * cw + x) * 4;
+          const r = img[idx], g = img[idx + 1], b = img[idx + 2];
+          if (r > 35 || g > 35 || b > 35) {
+            const nx = (x / cw - 0.5) * 48.0;
+            const ny = -(y / ch - 0.5) * 19.5 + 1.5;
+            if (y < ch * 0.67) {
+              // Edge detection hint: brighter near perimeter for gleaming metallic bevel
+              const edgeL = img[(y * cw + Math.max(0, x - 4)) * 4];
+              const edgeR = img[(y * cw + Math.min(cw - 1, x + 4)) * 4];
+              const edgeT = img[(Math.max(0, y - 4) * cw + x) * 4];
+              const edgeB = img[(Math.min(ch - 1, y + 4) * cw + x) * 4];
+              const isRim = (edgeL < 50 || edgeR < 50 || edgeT < 50 || edgeB < 50) ? 1 : 0;
+              mainPts.push(nx, ny, isRim);
+            } else {
+              subPts.push(nx, ny);
+            }
+          }
+        }
+      }
+
+      const mainQuota = Math.floor(count * 0.66);
+      const subQuota = Math.floor(count * 0.11);
+      const ringQuota = Math.floor(count * 0.14);
+      const numMain = Math.max(1, mainPts.length / 3);
+      const numSub = Math.max(1, subPts.length / 2);
+
+      for (let i = 0; i < count; i++) {
+        if (i < mainQuota) {
+          const pIdx = Math.floor(Math.random() * numMain) * 3;
+          const bx = mainPts[pIdx] + (Math.random() - 0.5) * 0.16;
+          const by = mainPts[pIdx + 1] + (Math.random() - 0.5) * 0.16;
+          const isRim = mainPts[pIdx + 2];
+          // Volumetric 3D slab extrusion with glowing front/back bevel
+          const depth = isRim ? (Math.random() - 0.5) * 4.4 : (Math.random() - 0.5) * 2.6;
+          setP(f.positions, i, bx, by, depth);
+
+          const grad = (bx + 24.0) / 48.0;
+          if (isRim && Math.random() < 0.72) {
+            setP(f.colors, i, 1.0, 0.96, 0.84); // Blazing diamond-white rim
+          } else {
+            const c = lerpColorRGB([1.0, 0.82, 0.34], [1.0, 0.56, 0.68], Math.sin(grad * Math.PI) * 0.45 + Math.random() * 0.2);
+            setP(f.colors, i, c[0], c[1], c[2]);
+          }
+        } else if (i < mainQuota + subQuota) {
+          const pIdx = Math.floor(Math.random() * numSub) * 2;
+          setP(f.positions, i, subPts[pIdx] + (Math.random() - 0.5) * 0.1, subPts[pIdx + 1] + (Math.random() - 0.5) * 0.1, (Math.random() - 0.5) * 1.1);
+          setP(f.colors, i, 0.45 + Math.random() * 0.25, 0.92, 1.0);
+        } else if (i < mainQuota + subQuota + ringQuota) {
+          // Twin tilted celestial celebration halos around 2027
+          const ringId = i % 2;
+          const theta = Math.random() * Math.PI * 2;
+          const rx = ringId === 0 ? 28.5 : 23.5;
+          const ry = ringId === 0 ? 11.5 : 14.0;
+          const spread = (Math.random() - 0.5) * 1.3;
+          let x = Math.cos(theta) * (rx + spread);
+          let y = Math.sin(theta) * (ry + spread * 0.4);
+          let z = Math.sin(theta * 2.0) * 6.5 + (Math.random() - 0.5) * 1.8;
+          const tilt = ringId === 0 ? 0.32 : -0.42;
+          const ty = y * Math.cos(tilt) - z * Math.sin(tilt);
+          const tz = y * Math.sin(tilt) + z * Math.cos(tilt);
+          setP(f.positions, i, x, ty + 0.5, tz - 2.0);
+          if (ringId === 0) {
+            setP(f.colors, i, 1.0, 0.84, 0.42);
+          } else {
+            setP(f.colors, i, 0.15, 0.88, 1.0);
+          }
+        } else {
+          // Radial sunburst & champagne diamond dust behind monument
+          const a = Math.random() * Math.PI * 2;
+          const r = 7.0 + Math.pow(Math.random(), 0.7) * 32.0;
+          const ray = Math.floor(a / (Math.PI / 12)) * (Math.PI / 12);
+          const snappedA = a * 0.35 + ray * 0.65;
+          setP(f.positions, i, Math.cos(snappedA) * r * 1.15, Math.sin(snappedA) * r * 0.68, -6.0 + (Math.random() - 0.5) * 10.0);
+          const spark = Math.random();
+          if (spark < 0.5) setP(f.colors, i, 1.0, 0.78, 0.32);
+          else if (spark < 0.8) setP(f.colors, i, 0.65, 0.38, 1.0);
+          else setP(f.colors, i, 0.2, 0.95, 1.0);
+        }
+      }
+      return f;
+    }
+
+    // -------------------------------------------------------------------------
+    // FORMATION 1: CELESTIAL MIDNIGHT CLOCK (Countdown to 00:00:00)
+    // -------------------------------------------------------------------------
+    function buildMidnightClock(count) {
+      const f = createEmptyFormation(count);
+      const R = 19.5;
+      for (let i = 0; i < count; i++) {
+        const u = i / count;
+        if (u < 0.24) {
+          // Concentric ornate astrolabe clock bezels
+          const ring = i % 3;
+          const radius = ring === 0 ? R : (ring === 1 ? R * 0.88 : R * 0.56);
+          const angle = Math.random() * Math.PI * 2;
+          const thickness = (Math.random() - 0.5) * (ring === 0 ? 1.0 : 0.45);
+          const z = (Math.random() - 0.5) * 1.8 + (ring === 2 ? -2.2 : 0);
+          setP(f.positions, i, Math.cos(angle) * (radius + thickness), Math.sin(angle) * (radius + thickness), z);
+          if (ring === 0) setP(f.colors, i, 1.0, 0.84, 0.42);
+          else if (ring === 1) setP(f.colors, i, 0.25, 0.92, 1.0);
+          else setP(f.colors, i, 0.72, 0.45, 1.0);
+        } else if (u < 0.44) {
+          // 12 Hour jewel clusters + 60 minute ticks
+          const isHour = Math.random() < 0.65;
+          if (isHour) {
+            const h = Math.floor(Math.random() * 12);
+            const ang = Math.PI / 2 - (h / 12) * Math.PI * 2;
+            const isMajor = (h % 3 === 0);
+            const radialPos = R * 0.76 + (Math.random() - 0.5) * (isMajor ? 2.6 : 1.5);
+            const tangent = (Math.random() - 0.5) * (isMajor ? 0.65 : 0.32);
+            const x = Math.cos(ang) * radialPos - Math.sin(ang) * tangent;
+            const y = Math.sin(ang) * radialPos + Math.cos(ang) * tangent;
+            const z = (Math.random() - 0.5) * 1.6;
+            setP(f.positions, i, x, y, z);
+            if (h === 0) setP(f.colors, i, 1.0, 0.98, 0.9); // Blazing Midnight 12!
+            else if (isMajor) setP(f.colors, i, 1.0, 0.86, 0.48);
+            else setP(f.colors, i, 0.95, 0.7, 0.35);
+          } else {
+            const m = Math.floor(Math.random() * 60);
+            const ang = (m / 60) * Math.PI * 2;
+            const r = R * 0.91 + (Math.random() - 0.5) * 0.7;
+            setP(f.positions, i, Math.cos(ang) * r, Math.sin(ang) * r, (Math.random() - 0.5) * 0.5);
+            setP(f.colors, i, 0.55, 0.9, 1.0);
+          }
+        } else if (u < 0.62) {
+          // Interlocking 3D astronomical clockwork gears inside face
+          const gearId = i % 3;
+          const cx = gearId === 0 ? -5.8 : (gearId === 1 ? 6.2 : 0.0);
+          const cy = gearId === 0 ? -3.6 : (gearId === 1 ? -4.2 : 5.4);
+          const gr = gearId === 0 ? 5.2 : (gearId === 1 ? 4.4 : 3.8);
+          const teeth = gearId === 0 ? 16 : (gearId === 1 ? 12 : 10);
+          const ang = Math.random() * Math.PI * 2;
+          const toothWave = Math.sin(ang * teeth) > 0.2 ? 0.85 : 0.0;
+          const isSpoke = Math.random() < 0.22;
+          let r = isSpoke ? Math.random() * gr : gr + toothWave + (Math.random() - 0.5) * 0.45;
+          const sa = isSpoke ? (Math.floor(Math.random() * 6) / 6) * Math.PI * 2 : ang;
+          setP(f.positions, i, cx + Math.cos(sa) * r, cy + Math.sin(sa) * r, -3.5 + (Math.random() - 0.5) * 1.2);
+          setP(f.colors, i, 1.0, 0.72, 0.3);
+        } else if (u < 0.80) {
+          // Sculpted Hour Hand & Minute Hand converging on MIDNIGHT (12:00)
+          const which = Math.random();
+          if (which < 0.46) {
+            // Minute hand (almost straight up at 11:59:55 -> vertical!)
+            const t = Math.random();
+            const len = t * (R * 0.80);
+            const width = (1.0 - t * 0.78) * 0.75;
+            const ang = Math.PI / 2 + 0.03;
+            const x = Math.cos(ang) * len + (Math.random() - 0.5) * width;
+            const y = Math.sin(ang) * len;
+            setP(f.positions, i, x, y, 2.2 + (Math.random() - 0.5) * 0.8);
+            setP(f.colors, i, 1.0, 0.96, 0.82);
+          } else if (which < 0.84) {
+            // Hour hand (slightly left of 12)
+            const t = Math.random();
+            const len = t * (R * 0.54);
+            const width = (1.0 - t * 0.65) * 1.05;
+            const ang = Math.PI / 2 + 0.14;
+            const x = Math.cos(ang) * len - Math.sin(ang) * (Math.random() - 0.5) * width;
+            const y = Math.sin(ang) * len + Math.cos(ang) * (Math.random() - 0.5) * width;
+            setP(f.positions, i, x, y, 1.4 + (Math.random() - 0.5) * 0.8);
+            setP(f.colors, i, 1.0, 0.82, 0.36);
+          } else {
+            // Blazing Midnight Crown Starburst at 12:00!
+            const a = Math.random() * Math.PI * 2;
+            const d = Math.pow(Math.random(), 1.6) * 5.5;
+            setP(f.positions, i, Math.cos(a) * d, R * 0.95 + Math.sin(a) * d, 2.4 + (Math.random() - 0.5) * 2.5);
+            setP(f.colors, i, 0.65, 0.98, 1.0);
+          }
+        } else {
+          // Surreal 3D tilted orbital time-vortex & golden hourglass stream
+          const ang = Math.random() * Math.PI * 2;
+          const r = R * 1.18 + Math.sin(ang * 3.0) * 2.2 + (Math.random() - 0.5) * 1.8;
+          const x = Math.cos(ang) * r;
+          const y = Math.sin(ang) * r * 0.45;
+          const z = Math.sin(ang) * r * 0.85;
+          setP(f.positions, i, x, y, z);
+          setP(f.colors, i, 0.58, 0.36, 1.0);
+        }
+      }
+      return f;
+    }
+
+    // -------------------------------------------------------------------------
+    // FORMATION 2: FIREWORK HARBOR (7 Layered 3D Aerial Blossoms + Water Reflection)
     // -------------------------------------------------------------------------
     function buildFireworkHarbor(count) {
       const f = createEmptyFormation(count);
@@ -1127,7 +1510,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // FORMATION 1: CHAMPAGNE TOAST & EFFERVESCENT SPLASH
+    // FORMATION 3: CHAMPAGNE TOAST & EFFERVESCENT SPLASH
     // -------------------------------------------------------------------------
     function buildChampagneToast(count) {
       const f = createEmptyFormation(count);
@@ -1212,7 +1595,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // FORMATION 2: FLOATING SKY LANTERNS & NORTHERN LIGHTS AURORA
+    // FORMATION 4: FLOATING SKY LANTERNS & NORTHERN LIGHTS AURORA
     // -------------------------------------------------------------------------
     function buildSkyLanterns(count) {
       const f = createEmptyFormation(count);
@@ -1278,7 +1661,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // FORMATION 3: 2027 QUANTUM PORTAL (Surreal Toroidal Galaxy & Energy Filaments)
+    // FORMATION 5: 2027 QUANTUM PORTAL (Surreal Toroidal Galaxy & Energy Filaments)
     // -------------------------------------------------------------------------
     function buildQuantumPortal(count) {
       const f = createEmptyFormation(count);
@@ -1323,6 +1706,8 @@
     let formations = [];
     function buildAllFormations(count) {
       formations = [
+        build2027Monument(count),
+        buildMidnightClock(count),
         buildFireworkHarbor(count),
         buildChampagneToast(count),
         buildSkyLanterns(count),
@@ -1547,6 +1932,24 @@
       morphPoints.frustumCulled = false;
       scene.add(morphPoints);
       updateParticleCounter();
+    }
+
+    // Upgrade 2027 typography geometry once Google Font Cinzel finishes loading
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!formations.length) return;
+        formations[0] = build2027Monument(MORPH_COUNT);
+        if (state.targetScene === 0 && !state.isMorphing && morphGeo) {
+          morphGeo.attributes.aPosA.array.set(formations[0].positions);
+          morphGeo.attributes.aPosB.array.set(formations[0].positions);
+          morphGeo.attributes.aColA.array.set(formations[0].colors);
+          morphGeo.attributes.aColB.array.set(formations[0].colors);
+          morphGeo.attributes.aPosA.needsUpdate = true;
+          morphGeo.attributes.aPosB.needsUpdate = true;
+          morphGeo.attributes.aColA.needsUpdate = true;
+          morphGeo.attributes.aColB.needsUpdate = true;
+        }
+      });
     }
 
     function triggerTransfer(nextSceneIdx, dirVec = null) {
@@ -1996,27 +2399,124 @@
     }
 
     // =========================================================================
-    // LAYER 4: 8,000 DEEP COSMOS STARDUST & RISING CHAMPAGNE BOKEH
+    // LAYER 4: 32,000 PANORAMIC BACKGROUND (Aurora, Skyline, Lanterns, Nebula, Bokeh)
     // =========================================================================
     const ambGeo = new THREE.BufferGeometry();
     const ambPos = new Float32Array(AMBIENT_COUNT * 3);
     const ambCol = new Float32Array(AMBIENT_COUNT * 3);
-    const ambSeed = new Float32Array(AMBIENT_COUNT * 3);
+    const ambSeed = new Float32Array(AMBIENT_COUNT * 3); // x: phase, y: size, z: type (0=star, 1=bokeh/lantern, 2=aurora, 3=skyline)
+
+    // Pre-generate 28 distant skyscraper towers along the bottom horizon
+    const towers = [];
+    for (let t = 0; t < 32; t++) {
+      const tx = -82 + (t / 31) * 164 + (Math.random() - 0.5) * 2.2;
+      const tw = 2.6 + Math.random() * 4.2;
+      const th = 5.5 + Math.random() * 13.5 * (Math.abs(tx) < 18 ? 0.6 : 1.1);
+      const tz = -22 + (Math.random() - 0.5) * 10;
+      towers.push({ x: tx, w: tw, h: th, z: tz });
+    }
+
+    // Pre-generate 32 distant glowing sky lanterns on left & right flanks
+    const bgLanterns = [];
+    for (let k = 0; k < 32; k++) {
+      const side = (k % 2 === 0) ? -1 : 1;
+      bgLanterns.push({
+        x: side * (22 + Math.random() * 48),
+        y: -14 + Math.random() * 44,
+        z: -24 + Math.random() * 24,
+        s: 0.75 + Math.random() * 0.85
+      });
+    }
+
     for (let i = 0; i < AMBIENT_COUNT; i++) {
       const i3 = i * 3;
-      const isBokeh = i < 1200;
-      ambPos[i3]     = (Math.random() - 0.5) * (isBokeh ? 85 : 170);
-      ambPos[i3 + 1] = (Math.random() - 0.5) * (isBokeh ? 56 : 110);
-      ambPos[i3 + 2] = isBokeh ? (-10 + Math.random() * 44) : (-95 + Math.random() * 115);
+      if (i < 9000) {
+        // 1. Sweeping Northern Lights Aurora Curtains across upper widescreen sky
+        const ribbon = i % 3;
+        const u = Math.random();
+        const x = (u - 0.5) * 150.0;
+        const wave = Math.sin(u * Math.PI * 3.5 + ribbon * 1.9) * 10.0 + Math.cos(u * Math.PI * 7.0) * 3.0;
+        const curtainH = Math.pow(Math.random(), 0.72) * 20.0;
+        const y = 7.0 + Math.sin(u * Math.PI * 2.2 + ribbon) * 5.0 + curtainH;
+        const z = -34.0 + wave + (Math.random() - 0.5) * 4.0;
+        ambPos[i3] = x; ambPos[i3 + 1] = y; ambPos[i3 + 2] = z;
 
-      const pick = Math.random();
-      if (pick < 0.45) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 0.54; }
-      else if (pick < 0.75) { ambCol[i3] = 0.45; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 1.0; }
-      else { ambCol[i3] = 0.86; ambCol[i3 + 1] = 0.55; ambCol[i3 + 2] = 1.0; }
+        const hf = curtainH / 20.0;
+        const col = ribbon === 0
+          ? lerpColorRGB([0.04, 0.94, 0.74], [0.48, 0.22, 1.0], hf)
+          : (ribbon === 1
+            ? lerpColorRGB([0.08, 0.82, 1.0], [1.0, 0.30, 0.76], hf)
+            : lerpColorRGB([0.98, 0.65, 0.25], [0.35, 0.90, 1.0], hf));
+        ambCol[i3] = col[0]; ambCol[i3 + 1] = col[1]; ambCol[i3 + 2] = col[2];
+        ambSeed[i3] = u * 6.283 + ribbon * 2.1;
+        ambSeed[i3 + 1] = 1.6 + Math.random() * 2.4;
+        ambSeed[i3 + 2] = 2.0;
+      } else if (i < 17500) {
+        // 2. Festive Midnight City Skyline & Shimmering Harbor Reflection along bottom
+        const tw = towers[i % towers.length];
+        const isReflection = (i % 5 === 0);
+        const lx = (Math.random() - 0.5) * tw.w;
+        const ly = Math.random() * tw.h;
+        const baseHorizon = -20.5;
+        ambPos[i3]     = tw.x + lx;
+        ambPos[i3 + 1] = isReflection ? (baseHorizon - ly * 0.65 - 0.5) : (baseHorizon + ly);
+        ambPos[i3 + 2] = tw.z + (Math.random() - 0.5) * 0.6;
 
-      ambSeed[i3]     = Math.random() * 6.283;
-      ambSeed[i3 + 1] = isBokeh ? (2.8 + Math.random() * 5.2) : (0.7 + Math.random() * 1.4);
-      ambSeed[i3 + 2] = isBokeh ? 1.0 : 0.0; // 1 = rising soft bokeh, 0 = distant twinkling star
+        const isCrown = !isReflection && ly > tw.h * 0.93;
+        const pick = Math.random();
+        if (isCrown) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.35; ambCol[i3 + 2] = 0.55; }
+        else if (pick < 0.62) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.80; ambCol[i3 + 2] = 0.38; }
+        else if (pick < 0.86) { ambCol[i3] = 0.35; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 1.0; }
+        else { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.55; ambCol[i3 + 2] = 0.82; }
+
+        if (isReflection) {
+          ambCol[i3] *= 0.55; ambCol[i3 + 1] *= 0.55; ambCol[i3 + 2] *= 0.65;
+        }
+        ambSeed[i3] = Math.random() * 6.283;
+        ambSeed[i3 + 1] = isReflection ? (1.2 + Math.random() * 1.4) : (1.1 + Math.random() * 1.5);
+        ambSeed[i3 + 2] = 3.0;
+      } else if (i < 21000) {
+        // 3. Distant Floating Golden Sky Lanterns on Left & Right Wings
+        const L = bgLanterns[i % bgLanterns.length];
+        const h = Math.random();
+        const ang = Math.random() * Math.PI * 2;
+        const r = (0.65 + Math.sin(h * Math.PI * 0.85) * 0.55) * 1.1 * L.s;
+        ambPos[i3]     = L.x + Math.cos(ang) * r;
+        ambPos[i3 + 1] = L.y + (h - 0.5) * 2.8 * L.s;
+        ambPos[i3 + 2] = L.z + Math.sin(ang) * r;
+        const col = lerpColorRGB([1.0, 0.94, 0.56], [1.0, 0.36, 0.10], h);
+        ambCol[i3] = col[0]; ambCol[i3 + 1] = col[1]; ambCol[i3 + 2] = col[2];
+        ambSeed[i3] = (i % bgLanterns.length) * 0.43;
+        ambSeed[i3 + 1] = 1.5 + Math.random() * 1.4;
+        ambSeed[i3 + 2] = 1.0;
+      } else if (i < 24500) {
+        // 4. Foreground Rising Champagne Bokeh Orbs
+        ambPos[i3]     = (Math.random() - 0.5) * 135;
+        ambPos[i3 + 1] = (Math.random() - 0.5) * 68;
+        ambPos[i3 + 2] = -18 + Math.random() * 48;
+        const pick = Math.random();
+        if (pick < 0.48) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 0.52; }
+        else if (pick < 0.78) { ambCol[i3] = 0.35; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 1.0; }
+        else { ambCol[i3] = 0.92; ambCol[i3 + 1] = 0.48; ambCol[i3 + 2] = 1.0; }
+        ambSeed[i3] = Math.random() * 6.283;
+        ambSeed[i3 + 1] = 2.8 + Math.random() * 5.6;
+        ambSeed[i3 + 2] = 1.0;
+      } else {
+        // 5. Dense Milky-Way Cosmic Stardust across the entire sky
+        const isBand = Math.random() < 0.45;
+        const x = (Math.random() - 0.5) * 195;
+        const bandY = x * 0.28 + (Math.random() - 0.5) * 28.0;
+        ambPos[i3]     = x;
+        ambPos[i3 + 1] = isBand ? bandY : (Math.random() - 0.5) * 120;
+        ambPos[i3 + 2] = -95 + Math.random() * 105;
+        const pick = Math.random();
+        if (pick < 0.45) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 0.65; }
+        else if (pick < 0.78) { ambCol[i3] = 0.52; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 1.0; }
+        else { ambCol[i3] = 0.88; ambCol[i3 + 1] = 0.62; ambCol[i3 + 2] = 1.0; }
+        ambSeed[i3] = Math.random() * 6.283;
+        ambSeed[i3 + 1] = 0.8 + Math.random() * 1.8;
+        ambSeed[i3 + 2] = 0.0;
+      }
     }
     ambGeo.setAttribute('position', new THREE.BufferAttribute(ambPos, 3));
     ambGeo.setAttribute('aColor', new THREE.BufferAttribute(ambCol, 3));
@@ -2037,18 +2537,33 @@
         varying float vBokeh;
         void main() {
           vec3 p = position;
-          if (aSeed.z > 0.5) {
-            // Gently ascending champagne bokeh bubbles
-            p.y = mod(p.y + uTime * (0.9 + fract(aSeed.x) * 0.9) + 28.0, 56.0) - 28.0;
-            p.x += sin(uTime * 0.55 + aSeed.x) * 1.4;
+          vBokeh = 0.0;
+          float tw = 0.5 + 0.5 * sin(uTime * (1.2 + fract(aSeed.x) * 2.5) + aSeed.x * 5.0);
+
+          if (aSeed.z > 2.5) {
+            // Skyline windows & water shimmer
+            vAlpha = 0.52 + 0.42 * tw;
+          } else if (aSeed.z > 1.5) {
+            // Drifting Northern Lights Aurora curtains
+            p.x += sin(uTime * 0.35 + aSeed.x) * 2.4;
+            p.y += cos(uTime * 0.42 + aSeed.x * 1.3) * 1.6;
+            p.z += sin(uTime * 0.28 + p.x * 0.06) * 3.0;
+            vAlpha = 0.26 + 0.22 * tw;
+          } else if (aSeed.z > 0.5) {
+            // Gently ascending bokeh & sky lanterns
+            p.y = mod(p.y + uTime * (0.75 + fract(aSeed.x) * 0.7) + 34.0, 68.0) - 34.0;
+            p.x += sin(uTime * 0.5 + aSeed.x) * 1.5;
+            vBokeh = aSeed.y > 2.6 ? 1.0 : 0.0;
+            vAlpha = vBokeh > 0.5 ? (0.20 + 0.16 * tw) : (0.65 + 0.30 * tw);
+          } else {
+            // Deep cosmic stars
+            vAlpha = 0.36 + 0.58 * tw;
           }
+
           vColor = aColor;
-          vBokeh = aSeed.z;
-          float tw = 0.45 + 0.55 * sin(uTime * (1.2 + fract(aSeed.x) * 2.5) + aSeed.x * 5.0);
-          vAlpha = aSeed.z > 0.5 ? (0.16 + 0.14 * tw) : (0.28 + 0.55 * tw);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(aSeed.y * (75.0 / max(-mv.z, 8.0)) * uPixelRatio, 1.0, 38.0);
+          gl_PointSize = clamp(aSeed.y * (78.0 / max(-mv.z, 8.0)) * uPixelRatio, 1.0, 42.0);
         }
       `,
       fragmentShader: `
@@ -2236,7 +2751,7 @@
             showBanner('HAND SUPERNOVA', '2027 SHOCKWAVE');
           }
 
-          // 4. PEACE SIGN (✌️): Instant transfer to Firework Harbor!
+          // 4. PEACE SIGN (✌️): Instant transfer to 2027 Monument!
           if (hState.gesture === 'PEACE' && nowMs - state.lastPeaceAt > 2400) {
             state.lastPeaceAt = nowMs;
             if (state.targetScene !== 0) {
@@ -2327,7 +2842,7 @@
             PINCH: 'PINCH · CHARGE FIREWORK',
             FIST: 'FIST · IMPLODE CORE',
             POINT: 'POINT · SPARKLER WAND',
-            PEACE: 'PEACE · FIREWORK HARBOR'
+            PEACE: 'PEACE · 2027 SALUTE'
           };
           gestureLabel.textContent = labels[g] || 'TRACKING HAND';
         } else {
@@ -2498,7 +3013,9 @@
         triggerFinaleBarrage();
       } else if (e.key === 'h' || e.key === 'H') {
         toggleUI();
-      } else if (e.key >= '1' && e.key <= '4') {
+      } else if (e.key === 't' || e.key === 'T') {
+        startTestCountdown();
+      } else if (e.key >= '1' && e.key <= '6') {
         triggerTransfer(Number(e.key) - 1);
       }
     });
@@ -2571,11 +3088,510 @@
     });
 
     // =========================================================================
+    // LIVE 2027 COUNTDOWN CLOCK & MIDNIGHT 3D PARTICLE CELEBRATION ENGINE
+    // =========================================================================
+    const cdBar = document.getElementById('countdown-bar');
+    const cdDateLabel = document.getElementById('cd-date-label');
+    const cdLocalTime = document.getElementById('cd-local-time');
+    const cdDays = document.getElementById('cd-days');
+    const cdHours = document.getElementById('cd-hours');
+    const cdMins = document.getElementById('cd-mins');
+    const cdSecs = document.getElementById('cd-secs');
+    const cdTestBtn = document.getElementById('cd-test-btn');
+
+    const TARGET_2027_MS = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+    const countdownState = {
+      testMode: false,
+      testEndMs: 0,
+      lastShownDigit: -1,
+      celebrated: false,
+      inFinalTen: false,
+      digitCache: {}
+    };
+
+    // Unique theme & 3D sculpture config for each of the final 10 seconds!
+    const COUNTDOWN_THEMES = {
+      10: { c1: [1.0, 0.88, 0.40], c2: [1.0, 0.52, 0.14], accent: [1.0, 0.96, 0.78], dir: [0, 1, 0],     camY:  0.18, camX:  0.04, scale: 1.00 }, // Solar Sunburst
+       9: { c1: [0.18, 0.94, 1.0], c2: [0.22, 0.45, 1.0], accent: [0.75, 0.98, 1.0], dir: [1, 0.2, 0],   camY: -0.22, camX:  0.08, scale: 1.02 }, // Twin Gyro Orbits
+       8: { c1: [0.98, 0.35, 0.82],c2: [0.55, 0.20, 1.0], accent: [1.0, 0.72, 0.95], dir: [-1, 0.5, 0.2],camY:  0.24, camX: -0.06, scale: 1.03 }, // Infinity Ribbon
+       7: { c1: [0.10, 0.98, 0.68],c2: [0.12, 0.76, 1.0], accent: [1.0, 0.95, 0.62], dir: [-1, -0.2, 0], camY: -0.18, camX:  0.10, scale: 1.04 }, // 7-Star Constellation
+       6: { c1: [0.45, 0.40, 1.0], c2: [0.08, 0.95, 1.0], accent: [1.0, 0.86, 0.45], dir: [0, 0, 1],     camY:  0.20, camX: -0.10, scale: 1.05 }, // Hex Prism Portal
+       5: { c1: [1.0, 0.82, 0.28], c2: [1.0, 0.22, 0.42], accent: [1.0, 0.96, 0.84], dir: [-0.6, 1, 0.3],camY: -0.26, camX:  0.06, scale: 1.07 }, // 5-Point Star Crown
+       4: { c1: [0.12, 0.96, 0.92],c2: [0.85, 0.95, 1.0], accent: [1.0, 0.85, 0.42], dir: [1, -1, 0],    camY:  0.26, camX: -0.08, scale: 1.08 }, // 4-Blade Compass
+       3: { c1: [1.0, 0.32, 0.56], c2: [0.10, 0.96, 1.0], accent: [1.0, 0.94, 0.72], dir: [0.8, 0.8,-0.4],camY: -0.30, camX:  0.12, scale: 1.12 }, // 3-Arm Galaxy Vortex
+       2: { c1: [1.0, 0.92, 0.52], c2: [1.0, 0.45, 0.16], accent: [1.0, 0.99, 0.92], dir: [0, -1, 0.4],  camY:  0.22, camX: -0.12, scale: 1.15 }, // Phoenix Twin Wings
+       1: { c1: [1.0, 0.99, 0.94], c2: [0.18, 0.96, 1.0], accent: [1.0, 0.86, 0.36], dir: [0, 0, -1],    camY:  0.00, camX:  0.00, scale: 1.22 }  // Singularity Light Pillar
+    };
+
+    function buildCountdownDigit(label, count) {
+      const f = createEmptyFormation(count);
+      const nVal = Number(label) || 1;
+      const theme = COUNTDOWN_THEMES[nVal] || COUNTDOWN_THEMES[1];
+
+      const cw = 640, ch = 460;
+      const cv = document.createElement('canvas');
+      cv.width = cw;
+      cv.height = ch;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 320px "Cinzel", Georgia, serif';
+      ctx.fillText(label, cw / 2, ch * 0.52);
+
+      const img = ctx.getImageData(0, 0, cw, ch).data;
+      const pts = [];
+      for (let y = 0; y < ch; y += 2) {
+        for (let x = 0; x < cw; x += 2) {
+          const idx = (y * cw + x) * 4;
+          if (img[idx] > 40) {
+            const nx = (x / cw - 0.5) * 32.0;
+            const ny = -(y / ch - 0.5) * 23.0 + 1.0;
+            const isRim = (img[(y * cw + Math.max(0, x - 4)) * 4] < 45 ||
+                           img[(y * cw + Math.min(cw - 1, x + 4)) * 4] < 45) ? 1 : 0;
+            pts.push(nx, ny, isRim);
+          }
+        }
+      }
+      const numPts = Math.max(1, pts.length / 3);
+      const digitQuota = Math.floor(count * 0.56);
+
+      for (let i = 0; i < count; i++) {
+        if (i < digitQuota) {
+          const pIdx = Math.floor(Math.random() * numPts) * 3;
+          const isRim = pts[pIdx + 2];
+          setP(
+            f.positions, i,
+            pts[pIdx] + (Math.random() - 0.5) * 0.18,
+            pts[pIdx + 1] + (Math.random() - 0.5) * 0.18,
+            (Math.random() - 0.5) * (isRim ? 4.4 : 2.5)
+          );
+          if (isRim) {
+            setP(f.colors, i, theme.accent[0], theme.accent[1], theme.accent[2]);
+          } else {
+            const c = lerpColorRGB(theme.c1, theme.c2, Math.random());
+            setP(f.colors, i, c[0], c[1], c[2]);
+          }
+          continue;
+        }
+
+        // Distinct 3D surrounding sculpture for each second (10 down to 1)!
+        const u = (i - digitQuota) / Math.max(1, count - digitQuota);
+        let x = 0, y = 0, z = 0;
+        let col = theme.c1;
+
+        if (nVal === 10) {
+          // 10: 12 Radiating Golden Solar Sunburst Beams
+          const ray = i % 12;
+          const ang = (ray / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.06;
+          const r = 11.0 + Math.pow(Math.random(), 0.7) * 22.0;
+          x = Math.cos(ang) * r;
+          y = Math.sin(ang) * r + 1.0;
+          z = -4.0 + (Math.random() - 0.5) * 4.0;
+          col = lerpColorRGB(theme.accent, theme.c2, (r - 11.0) / 22.0);
+        } else if (nVal === 9) {
+          // 9: Twin Intersecting 3D Gyroscopic Orbital Rings
+          const ring = i % 2;
+          const ang = Math.random() * Math.PI * 2;
+          const r = 19.5 + (Math.random() - 0.5) * 1.4;
+          const lx = Math.cos(ang) * r;
+          const ly = Math.sin(ang) * r * 0.42;
+          const lz = Math.sin(ang) * r * 0.90;
+          const tilt = ring === 0 ? 0.58 : -0.58;
+          x = lx * Math.cos(tilt) - ly * Math.sin(tilt);
+          y = lx * Math.sin(tilt) + ly * Math.cos(tilt) + 1.0;
+          z = lz;
+          col = ring === 0 ? theme.c1 : theme.accent;
+        } else if (nVal === 8) {
+          // 8: 3D Lemniscate Infinity Ribbon twisting in space
+          const t = Math.random() * Math.PI * 2;
+          const denom = 1.0 + Math.sin(t) * Math.sin(t);
+          const scale = 25.0;
+          x = (scale * Math.cos(t)) / denom + (Math.random() - 0.5) * 1.4;
+          y = (scale * Math.sin(t) * Math.cos(t)) / denom * 1.35 + 1.0 + (Math.random() - 0.5) * 1.4;
+          z = Math.sin(t * 2.0) * 7.5 + (Math.random() - 0.5) * 1.5;
+          col = lerpColorRGB(theme.c1, theme.c2, 0.5 + 0.5 * Math.sin(t));
+        } else if (nVal === 7) {
+          // 7: 7 Blazing Diamond Constellation Stars + Connecting Filaments
+          const starId = i % 7;
+          const a0 = (starId / 7) * Math.PI * 2 + Math.PI / 2;
+          const a1 = ((starId + 1) / 7) * Math.PI * 2 + Math.PI / 2;
+          const R = 21.0;
+          const sx0 = Math.cos(a0) * R, sy0 = Math.sin(a0) * R + 1.0;
+          const sx1 = Math.cos(a1) * R, sy1 = Math.sin(a1) * R + 1.0;
+          if (Math.random() < 0.62) {
+            // Star cluster
+            const sa = Math.random() * Math.PI * 2;
+            const sr = Math.pow(Math.random(), 1.5) * 3.8;
+            x = sx0 + Math.cos(sa) * sr;
+            y = sy0 + Math.sin(sa) * sr;
+            z = Math.sin(starId * 1.7) * 5.0 + (Math.random() - 0.5) * 2.0;
+            col = theme.accent;
+          } else {
+            // Constellation line
+            const t = Math.random();
+            x = sx0 + (sx1 - sx0) * t + (Math.random() - 0.5) * 0.4;
+            y = sy0 + (sy1 - sy0) * t + (Math.random() - 0.5) * 0.4;
+            z = -3.0 + (Math.random() - 0.5) * 1.5;
+            col = theme.c1;
+          }
+        } else if (nVal === 6) {
+          // 6: 3 Nested 3D Hexagonal Sacred-Geometry Tunnel Frames
+          const layer = i % 3;
+          const edge = Math.floor(Math.random() * 6);
+          const t = Math.random();
+          const R = 16.5 + layer * 4.8;
+          const rot = layer * 0.18;
+          const a0 = (edge / 6) * Math.PI * 2 + rot;
+          const a1 = ((edge + 1) / 6) * Math.PI * 2 + rot;
+          x = (Math.cos(a0) + (Math.cos(a1) - Math.cos(a0)) * t) * R + (Math.random() - 0.5) * 0.55;
+          y = (Math.sin(a0) + (Math.sin(a1) - Math.sin(a0)) * t) * R + 1.0 + (Math.random() - 0.5) * 0.55;
+          z = (layer - 1) * -7.0 + (Math.random() - 0.5) * 1.2;
+          col = layer === 0 ? theme.accent : (layer === 1 ? theme.c2 : theme.c1);
+        } else if (nVal === 5) {
+          // 5: Giant Blazing 5-Pointed Celestial Star Crown
+          const seg = i % 10;
+          const t = Math.random();
+          const rOuter = 24.5, rInner = 11.5;
+          const a0 = (seg / 10) * Math.PI * 2 + Math.PI / 2;
+          const a1 = ((seg + 1) / 10) * Math.PI * 2 + Math.PI / 2;
+          const r0 = seg % 2 === 0 ? rOuter : rInner;
+          const r1 = seg % 2 === 0 ? rInner : rOuter;
+          x = Math.cos(a0) * r0 + (Math.cos(a1) * r1 - Math.cos(a0) * r0) * t + (Math.random() - 0.5) * 0.8;
+          y = Math.sin(a0) * r0 + (Math.sin(a1) * r1 - Math.sin(a0) * r0) * t + 1.0 + (Math.random() - 0.5) * 0.8;
+          z = -2.5 + Math.sin(seg * 1.3) * 3.0 + (Math.random() - 0.5) * 1.6;
+          col = lerpColorRGB(theme.c1, theme.c2, t);
+        } else if (nVal === 4) {
+          // 4: 4 Cardinal Diamond Light-Blades + Tilted Rhombus Frame
+          const blade = i % 4;
+          const ang = (blade / 4) * Math.PI * 2;
+          if (Math.random() < 0.6) {
+            const dist = 10.0 + Math.random() * 19.0;
+            const width = (1.0 - (dist - 10.0) / 19.0) * 2.2;
+            x = Math.cos(ang) * dist - Math.sin(ang) * (Math.random() - 0.5) * width;
+            y = Math.sin(ang) * dist + Math.cos(ang) * (Math.random() - 0.5) * width + 1.0;
+            z = (Math.random() - 0.5) * 2.8;
+            col = theme.c1;
+          } else {
+            const aNext = ((blade + 1) / 4) * Math.PI * 2;
+            const t = Math.random();
+            const R = 21.5;
+            x = (Math.cos(ang) + (Math.cos(aNext) - Math.cos(ang)) * t) * R;
+            y = (Math.sin(ang) + (Math.sin(aNext) - Math.sin(ang)) * t) * R + 1.0;
+            z = -4.0 + (Math.random() - 0.5) * 1.4;
+            col = theme.accent;
+          }
+        } else if (nVal === 3) {
+          // 3: 3-Armed Swirling Cosmic Galaxy Vortex Hurricane
+          const arm = i % 3;
+          const r = 8.5 + Math.pow(Math.random(), 0.72) * 22.0;
+          const ang = (arm / 3) * Math.PI * 2 + r * 0.24 + (Math.random() - 0.5) * 0.22;
+          x = Math.cos(ang) * r;
+          y = Math.sin(ang) * r + 1.0;
+          z = Math.sin(r * 0.35) * 6.5 + (Math.random() - 0.5) * 2.2;
+          col = lerpColorRGB(theme.c1, theme.c2, (r - 8.5) / 22.0);
+        } else if (nVal === 2) {
+          // 2: Sweeping Twin 3D Phoenix Wings spreading wide
+          const side = i % 2 === 0 ? -1 : 1;
+          const feather = Math.random(); // 0 root -> 1 tip
+          const layer = Math.random();
+          const spreadX = 6.5 + feather * 24.5;
+          const archY = Math.sin(feather * Math.PI * 0.92) * 15.0 - (1.0 - layer) * 14.0 * feather + 3.0;
+          x = side * spreadX + (Math.random() - 0.5) * 1.2;
+          y = archY + (Math.random() - 0.5) * 1.6;
+          z = -feather * 8.0 + Math.sin(feather * Math.PI) * 5.0 + (Math.random() - 0.5) * 2.2;
+          col = lerpColorRGB(theme.accent, theme.c2, feather);
+        } else {
+          // 1: Singularity Implosion Core + Blazing Vertical Light Pillar
+          if (Math.random() < 0.55) {
+            // Vertical blazing light-pillar beam shooting skyward & downward
+            const h = (Math.random() - 0.5) * 52.0;
+            const beamW = (1.2 + Math.abs(h) * 0.08) * Math.sqrt(Math.random());
+            const a = Math.random() * Math.PI * 2;
+            x = Math.cos(a) * beamW;
+            y = h + 1.0;
+            z = Math.sin(a) * beamW;
+            col = lerpColorRGB(theme.c1, theme.c2, Math.abs(h) / 26.0);
+          } else {
+            // Dense glowing supernova energy sphere shell
+            const th = Math.random() * Math.PI * 2;
+            const ph = Math.acos(2 * Math.random() - 1);
+            const r = 13.5 + (Math.random() - 0.5) * 2.2;
+            x = r * Math.sin(ph) * Math.cos(th);
+            y = r * Math.sin(ph) * Math.sin(th) + 1.0;
+            z = r * Math.cos(ph);
+            col = theme.accent;
+          }
+        }
+
+        setP(f.positions, i, x, y, z);
+        setP(f.colors, i, col[0], col[1], col[2]);
+      }
+      return f;
+    }
+
+    function triggerSecondSpecialEffect(sec) {
+      const theme = COUNTDOWN_THEMES[sec] || COUNTDOWN_THEMES[1];
+      state.swipeDir.set(theme.dir[0], theme.dir[1], theme.dir[2]).normalize();
+      morphUniforms.uSwipeDir.value.copy(state.swipeDir);
+      state.cameraTargetRotY = theme.camY;
+      state.cameraTargetRotX = theme.camX;
+      state.targetScale = theme.scale;
+
+      // Distinct per-second pyrotechnic & sparkler choreography!
+      if (sec === 10) {
+        launchFireworkRocket(-20, -20, -4, -15, 11, -3, 1.0);
+        launchFireworkRocket( 20, -20, -4,  15, 11, -3, 1.0);
+        emitSparkler(0, 1, 2, 0, 8, 0, 45, 'gold');
+      } else if (sec === 9) {
+        detonateFirework(14, 13, -3, 1.05, 'spiral');
+        emitSparkler(-16, 4, 2, 22, 2, 0, 50, 'cyan');
+      } else if (sec === 8) {
+        detonateFirework(-15, 10, -4, 0.95, 'chrysanthemum');
+        detonateFirework( 15, 10, -4, 0.95, 'chrysanthemum');
+        emitSparkler(0, 1, 3, 0, 0, 0, 55, 'plasma');
+      } else if (sec === 7) {
+        detonateFirework(0, 17, -3, 1.15, 'starburst');
+        emitSparkler(16, -2, 2, -20, 6, 0, 45, 'cyan');
+      } else if (sec === 6) {
+        detonateFirework(-12, 13, -3, 1.1, 'saturn');
+        state.shockwaveTime = state.time;
+        state.shockwaveOrigin.set(0, 1, 0);
+      } else if (sec === 5) {
+        detonateFirework(0, 15, -3, 1.25, 'starburst');
+        emitSparkler(-14, -8, 2, 10, 16, 0, 40, 'gold');
+        emitSparkler( 14, -8, 2,-10, 16, 0, 40, 'gold');
+      } else if (sec === 4) {
+        detonateFirework(-16, 13, -3, 1.05, 'chrysanthemum');
+        detonateFirework( 16, 13, -3, 1.05, 'chrysanthemum');
+        emitSparkler(-18, -10, 2, 8, 15, 0, 35, 'cyan');
+        emitSparkler( 18, -10, 2,-8, 15, 0, 35, 'cyan');
+      } else if (sec === 3) {
+        detonateFirework(-13, 12, -2, 1.15, 'spiral');
+        detonateFirework( 13, 12, -2, 1.15, 'spiral');
+        state.shockwaveTime = state.time;
+        state.shockwaveOrigin.set(0, 1, 0);
+        state.chromaBoost = 1.15;
+      } else if (sec === 2) {
+        detonateFirework(-16, 14, -3, 1.25, 'willow');
+        detonateFirework( 16, 14, -3, 1.25, 'willow');
+        emitSparkler(-12, 2, 2, -16, 12, 0, 55, 'gold');
+        emitSparkler( 12, 2, 2,  16, 12, 0, 55, 'gold');
+        state.shockwaveTime = state.time;
+        state.shockwaveOrigin.set(0, 1, 0);
+        state.chromaBoost = 1.3;
+      } else if (sec === 1) {
+        // Launch 4 timed midnight barrage rockets that burst right at 00:00:00!
+        launchFireworkRocket(-18, -22, -3, -15, 14, -3, 1.35);
+        launchFireworkRocket( 18, -22, -3,  15, 14, -3, 1.35);
+        launchFireworkRocket( -7, -22, -4,  -6, 18, -4, 1.40);
+        launchFireworkRocket(  7, -22, -4,   6, 18, -4, 1.40);
+        emitSparkler(0, -14, 2, 0, 24, 0, 75, 'cyan');
+        state.shockwaveTime = state.time;
+        state.shockwaveOrigin.set(0, 1, 0);
+        state.chromaBoost = 1.5;
+      }
+    }
+
+    function morphToCustomFormation(targetF, duration = 0.56, customDir = null) {
+      if (!morphGeo) return;
+      // Copy current target buffer into A, set new formation as B
+      morphGeo.attributes.aPosA.array.set(morphGeo.attributes.aPosB.array);
+      morphGeo.attributes.aColA.array.set(morphGeo.attributes.aColB.array);
+      morphGeo.attributes.aPosB.array.set(targetF.positions);
+      morphGeo.attributes.aColB.array.set(targetF.colors);
+      morphGeo.attributes.aPosA.needsUpdate = true;
+      morphGeo.attributes.aColA.needsUpdate = true;
+      morphGeo.attributes.aPosB.needsUpdate = true;
+      morphGeo.attributes.aColB.needsUpdate = true;
+
+      state.morphProgress = 0.0;
+      state.morphElapsed = 0.0;
+      state.morphDuration = duration;
+      state.isMorphing = true;
+      state.chromaBoost = 0.95;
+      if (customDir) {
+        state.swipeDir.set(customDir[0], customDir[1], customDir[2]).normalize();
+      } else {
+        state.swipeDir.set(0, 1, 0);
+      }
+      morphUniforms.uSwipeDir.value.copy(state.swipeDir);
+    }
+
+    function triggerMidnight2027Celebration() {
+      countdownState.celebrated = true;
+      countdownState.inFinalTen = false;
+      cdBar.classList.remove('urgent');
+      cdBar.classList.add('celebrating');
+      if (cdTestBtn) cdTestBtn.textContent = countdownState.testMode ? '↺ Live Clock' : '⏱ Replay 10s';
+
+      // 1. Massive Dual Supernova Shockwave + Explosive Morph into 2027 Monument!
+      state.shockwaveTime = state.time;
+      state.shockwaveOrigin.set(0, 0, 0);
+      state.chromaBoost = 1.4;
+      state.targetScale = 1.0;
+      state.cameraTargetRotY = 0;
+      state.cameraTargetRotX = 0;
+      state.targetScene = 0;
+      morphToCustomFormation(formations[0], 1.55);
+      document.querySelectorAll('.scene-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.scene) === 0);
+      });
+      if (modePill) modePill.textContent = 'HAPPY NEW YEAR 2027';
+      audio.playTransferChime();
+
+      // Golden sparkler fountain explosion from center
+      for (let k = 0; k < 5; k++) {
+        emitSparkler((k - 2) * 5, -4, 2, (k - 2) * 6, 16, 0, 45, k % 2 === 0 ? 'gold' : 'cyan');
+      }
+
+      // 2. Choreographed 3-Wave Midnight Fireworks Symphony (16 bursts!)
+      const wave1 = [
+        [-18, 12, -3, 1.35, 'starburst'],
+        [ 18, 12, -3, 1.35, 'starburst'],
+        [  0, 16, -2, 1.55, 'willow'],
+        [-10,  5, -4, 1.25, 'spiral'],
+        [ 10,  5, -4, 1.25, 'spiral']
+      ];
+      wave1.forEach(([x, y, z, s, t], idx) => {
+        setTimeout(() => detonateFirework(x, y, z, s, t), idx * 170);
+      });
+
+      setTimeout(() => {
+        state.shockwaveTime = state.time;
+        state.shockwaveOrigin.set(0, 2, 0);
+        audio.playTransferChime();
+        for (let k = 0; k < 6; k++) {
+          setTimeout(() => {
+            const tx = (k - 2.5) * 9.5;
+            const ty = 6 + Math.random() * 12;
+            const tz = (Math.random() - 0.5) * 12;
+            launchFireworkRocket(tx * 0.45, -22, tz, tx, ty, tz, 1.25 + Math.random() * 0.35);
+          }, k * 210);
+        }
+      }, 1800);
+
+      setTimeout(() => {
+        for (let k = 0; k < 5; k++) {
+          setTimeout(() => {
+            const types = ['starburst', 'willow', 'saturn', 'spiral', 'chrysanthemum'];
+            detonateFirework((k - 2) * 10, 8 + (k % 2) * 7, -4, 1.35, types[k]);
+          }, k * 240);
+        }
+      }, 4500);
+    }
+
+    function startTestCountdown() {
+      if (countdownState.testMode && countdownState.celebrated) {
+        // Return back to real live clock
+        countdownState.testMode = false;
+        countdownState.celebrated = false;
+        countdownState.inFinalTen = false;
+        countdownState.lastShownDigit = -1;
+        state.morphDuration = 2.35;
+        cdBar.classList.remove('celebrating', 'urgent');
+        if (cdTestBtn) cdTestBtn.textContent = '⏱ Test 10s';
+        if (modePill) modePill.textContent = SCENE_META[state.targetScene].name.toUpperCase();
+        return;
+      }
+      countdownState.testMode = true;
+      countdownState.celebrated = false;
+      countdownState.inFinalTen = true;
+      countdownState.lastShownDigit = -1;
+      countdownState.testEndMs = Date.now() + 10400; // 10..1 -> Midnight 2027!
+      cdBar.classList.remove('celebrating');
+      cdBar.classList.add('urgent');
+      if (cdTestBtn) cdTestBtn.textContent = '✕ Cancel';
+      state.autoTimer = 0;
+      showToast('10-second preview to Midnight 2027 started!', 2400);
+    }
+
+    if (cdTestBtn) {
+      cdTestBtn.addEventListener('click', () => {
+        if (countdownState.testMode && !countdownState.celebrated) {
+          countdownState.testMode = false;
+          countdownState.inFinalTen = false;
+          countdownState.lastShownDigit = -1;
+          state.morphDuration = 2.35;
+          state.targetScale = 1.0;
+          cdBar.classList.remove('urgent', 'celebrating');
+          cdTestBtn.textContent = '⏱ Test 10s';
+          morphToCustomFormation(formations[state.targetScene], 1.4);
+        } else {
+          startTestCountdown();
+        }
+      });
+    }
+
+    function pad2(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    }
+
+    function updateCountdownClock() {
+      const now = new Date();
+      const nowMs = now.getTime();
+
+      // Update live local clock display
+      const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      cdDateLabel.textContent = `${months[now.getMonth()]} ${pad2(now.getDate())}, ${now.getFullYear()}`;
+      cdLocalTime.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+
+      const targetMs = countdownState.testMode ? countdownState.testEndMs : TARGET_2027_MS;
+      const diffMs = targetMs - nowMs;
+
+      if (diffMs <= 0) {
+        cdDays.textContent = '00';
+        cdHours.textContent = '00';
+        cdMins.textContent = '00';
+        cdSecs.textContent = '00';
+        if (!countdownState.celebrated) {
+          triggerMidnight2027Celebration();
+        }
+        return;
+      }
+
+      const totalSec = Math.ceil(diffMs / 1000);
+      const d = Math.floor(diffMs / 86400000);
+      const h = Math.floor((diffMs % 86400000) / 3600000);
+      const m = Math.floor((diffMs % 3600000) / 60000);
+      const s = Math.floor((diffMs % 60000) / 1000);
+
+      cdDays.textContent = pad2(d);
+      cdHours.textContent = pad2(h);
+      cdMins.textContent = pad2(m);
+      cdSecs.textContent = pad2(s);
+
+      // Final 10-second 3D Particle Countdown Sequence (unique animation per second!)
+      if (totalSec <= 10 && totalSec >= 1) {
+        countdownState.inFinalTen = true;
+        cdBar.classList.add('urgent');
+        if (totalSec !== countdownState.lastShownDigit) {
+          countdownState.lastShownDigit = totalSec;
+          const key = `${totalSec}_${MORPH_COUNT}`;
+          if (!countdownState.digitCache[key]) {
+            countdownState.digitCache[key] = buildCountdownDigit(String(totalSec), MORPH_COUNT);
+          }
+          const theme = COUNTDOWN_THEMES[totalSec] || COUNTDOWN_THEMES[1];
+          morphToCustomFormation(countdownState.digitCache[key], 0.56, theme.dir);
+          triggerSecondSpecialEffect(totalSec);
+          audio.playCountdownTick(totalSec);
+          if (modePill) modePill.textContent = `COUNTDOWN · ${totalSec}`;
+        }
+      } else if (!countdownState.testMode) {
+        countdownState.inFinalTen = false;
+        cdBar.classList.remove('urgent');
+      }
+    }
+
     // =========================================================================
     // INITIALIZE SCENE & LAUNCH OPENING CELEBRATION
     // =========================================================================
     audio.prefetch();
     initMorphSystem(MORPH_COUNT);
+    updateCountdownClock();
+    setInterval(updateCountdownClock, 100);
 
     // Opening celebratory fireworks salvo
     setTimeout(() => {
@@ -2595,7 +3611,34 @@
     let ambientFireworkTimer = 0;
     let swapTrail = false;
 
-    window.__NY2027 = {state};
+    // Expose lightweight control API for deterministic video rendering / external choreography
+    window.__NY2027 = {
+      state,
+      renderer,
+      camera,
+      triggerTransfer,
+      triggerFinaleBarrage,
+      launchFireworkRocket,
+      detonateFirework,
+      emitSparkler,
+      toggleUI,
+      showCountdownDigit(sec) {
+        const key = `${sec}_${MORPH_COUNT}`;
+        if (!countdownState.digitCache[key]) {
+          countdownState.digitCache[key] = buildCountdownDigit(String(sec), MORPH_COUNT);
+        }
+        const theme = COUNTDOWN_THEMES[sec] || COUNTDOWN_THEMES[1];
+        morphToCustomFormation(countdownState.digitCache[key], 0.42, theme.dir);
+        triggerSecondSpecialEffect(sec);
+      },
+      triggerMidnight2027Celebration,
+      stepFrame(fixedDt) {
+        const fakeNow = lastTime + fixedDt * 1000;
+        renderFrame(fakeNow, fixedDt);
+      }
+    };
+
+    const isManualCapture = new URLSearchParams(window.location.search).get('capture') === '1';
 
     function renderFrame(now, forcedDt = null) {
       const dt = forcedDt !== null ? forcedDt : Math.min(0.05, (now - lastTime) / 1000);
@@ -2621,8 +3664,8 @@
         }
       }
 
-      // Auto-transfer choreography
-      if (state.autoShow && !state.isMorphing) {
+      // Auto-transfer choreography (paused during final 10-second countdown)
+      if (state.autoShow && !state.isMorphing && !countdownState.inFinalTen) {
         state.autoTimer += dt;
         if (state.autoTimer >= state.autoInterval) {
           state.morphDuration = 2.35;
@@ -2630,15 +3673,16 @@
         }
       }
 
-      // Ambient New Year fireworks cadence (extra intense during Firework Harbor scene!)
+      // Ambient New Year fireworks cadence across widescreen flanks (extra intense in Firework Harbor!)
       ambientFireworkTimer += dt;
-      const fwInterval = state.targetScene === 0 ? 0.85 : 2.35;
+      const fwInterval = state.targetScene === 2 ? 0.65 : 1.35;
       if (ambientFireworkTimer >= fwInterval) {
         ambientFireworkTimer = 0;
-        const tx = (Math.random() - 0.5) * 44;
-        const ty = 4 + Math.random() * 14;
-        const tz = -12 + Math.random() * 18;
-        launchFireworkRocket(tx * 0.65, -22, tz, tx, ty, tz, 0.85 + Math.random() * 0.45);
+        // Bias toward left & right wings on widescreen so background stays richly alive
+        const flank = Math.random() < 0.7 ? (Math.random() < 0.5 ? -1 : 1) * (16 + Math.random() * 20) : (Math.random() - 0.5) * 32;
+        const ty = 4 + Math.random() * 15;
+        const tz = -16 + Math.random() * 18;
+        launchFireworkRocket(flank * 0.7, -23, tz, flank, ty, tz, 0.85 + Math.random() * 0.45);
       }
 
       // Pointer hold charge sparks
@@ -2677,7 +3721,7 @@
         morphUniforms.uHandBStrength.value *= 0.9;
       }
 
-      // Update camera cinematic drift & parallax (auto-pulls back on portrait/9:16 screens to fit the scene)
+      // Update camera cinematic drift & parallax (auto-pulls back on portrait/9:16 screens so "2027" never crops)
       state.cameraRotX += (state.cameraTargetRotX - state.cameraRotX) * Math.min(1, dt * 3.5);
       state.cameraRotY += (state.cameraTargetRotY - state.cameraRotY) * Math.min(1, dt * 3.5);
       const driftX = Math.sin(state.time * 0.24) * 3.8;
@@ -2760,7 +3804,9 @@
       renderFrame(now, null);
     }
 
-    requestAnimationFrame(animate);
+    if (!isManualCapture) {
+      requestAnimationFrame(animate);
+    }
   })();
   </script>
 </body>
