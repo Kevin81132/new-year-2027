@@ -729,7 +729,7 @@
     let MORPH_COUNT = 120000;      // Main morphing sculpture swarm (configurable up to 200K!)
     const FIREWORK_COUNT = 35000;  // Dedicated ballistic 3D pyrotechnic particles
     const SPARKLER_COUNT = 10000;  // Fingertip / cursor sparkler ribbons
-    const AMBIENT_COUNT = 8000;    // Deep cosmos stardust & champagne bokeh
+    const AMBIENT_COUNT = 32000;   // Panoramic aurora, city skyline, sky lanterns, stardust & bokeh
 
     const SCENE_META = [
       { name: '2027 Monument',   kicker: 'WELCOME TO THE FUTURE',  palette: 'GOLD & STARLIGHT' },
@@ -1176,11 +1176,15 @@
 
           vec3 bloomCol = texture2D(tBloom, vUv).rgb;
 
-          // Deep atmospheric midnight gradient sky with subtle aurora breath
+          // Deep atmospheric midnight gradient sky with subtle aurora & cosmic nebula breath
           float skyGrad = smoothstep(0.0, 1.0, vUv.y);
-          vec3 bg = mix(vec3(0.014, 0.016, 0.048), vec3(0.006, 0.008, 0.022), skyGrad);
-          float horizonGlow = exp(-pow((vUv.y - 0.18) * 5.0, 2.0)) * 0.045;
-          bg += vec3(0.18, 0.09, 0.25) * horizonGlow * (0.85 + 0.15 * sin(uTime * 0.5));
+          vec3 bg = mix(vec3(0.018, 0.022, 0.068), vec3(0.008, 0.010, 0.032), skyGrad);
+          float horizonGlow = exp(-pow((vUv.y - 0.18) * 4.2, 2.0)) * 0.085;
+          bg += vec3(0.24, 0.11, 0.34) * horizonGlow * (0.85 + 0.15 * sin(uTime * 0.5));
+          // Soft diagonal Milky-Way / aurora wash filling the upper corners
+          float diag = sin((vUv.x * 2.6 + vUv.y * 1.9) + uTime * 0.12) * 0.5 + 0.5;
+          float cornerNebula = smoothstep(0.22, 0.85, vUv.y) * (0.5 + 0.5 * cos((vUv.x - 0.5) * 3.1));
+          bg += mix(vec3(0.02, 0.09, 0.14), vec3(0.11, 0.04, 0.18), diag) * cornerNebula * 0.28;
 
           vec3 hdr = bg + baseCol * 1.08 + bloomCol * 0.78;
           vec3 mapped = aces(hdr);
@@ -2395,27 +2399,124 @@
     }
 
     // =========================================================================
-    // LAYER 4: 8,000 DEEP COSMOS STARDUST & RISING CHAMPAGNE BOKEH
+    // LAYER 4: 32,000 PANORAMIC BACKGROUND (Aurora, Skyline, Lanterns, Nebula, Bokeh)
     // =========================================================================
     const ambGeo = new THREE.BufferGeometry();
     const ambPos = new Float32Array(AMBIENT_COUNT * 3);
     const ambCol = new Float32Array(AMBIENT_COUNT * 3);
-    const ambSeed = new Float32Array(AMBIENT_COUNT * 3);
+    const ambSeed = new Float32Array(AMBIENT_COUNT * 3); // x: phase, y: size, z: type (0=star, 1=bokeh/lantern, 2=aurora, 3=skyline)
+
+    // Pre-generate 28 distant skyscraper towers along the bottom horizon
+    const towers = [];
+    for (let t = 0; t < 32; t++) {
+      const tx = -82 + (t / 31) * 164 + (Math.random() - 0.5) * 2.2;
+      const tw = 2.6 + Math.random() * 4.2;
+      const th = 5.5 + Math.random() * 13.5 * (Math.abs(tx) < 18 ? 0.6 : 1.1);
+      const tz = -22 + (Math.random() - 0.5) * 10;
+      towers.push({ x: tx, w: tw, h: th, z: tz });
+    }
+
+    // Pre-generate 32 distant glowing sky lanterns on left & right flanks
+    const bgLanterns = [];
+    for (let k = 0; k < 32; k++) {
+      const side = (k % 2 === 0) ? -1 : 1;
+      bgLanterns.push({
+        x: side * (22 + Math.random() * 48),
+        y: -14 + Math.random() * 44,
+        z: -24 + Math.random() * 24,
+        s: 0.75 + Math.random() * 0.85
+      });
+    }
+
     for (let i = 0; i < AMBIENT_COUNT; i++) {
       const i3 = i * 3;
-      const isBokeh = i < 1200;
-      ambPos[i3]     = (Math.random() - 0.5) * (isBokeh ? 85 : 170);
-      ambPos[i3 + 1] = (Math.random() - 0.5) * (isBokeh ? 56 : 110);
-      ambPos[i3 + 2] = isBokeh ? (-10 + Math.random() * 44) : (-95 + Math.random() * 115);
+      if (i < 9000) {
+        // 1. Sweeping Northern Lights Aurora Curtains across upper widescreen sky
+        const ribbon = i % 3;
+        const u = Math.random();
+        const x = (u - 0.5) * 150.0;
+        const wave = Math.sin(u * Math.PI * 3.5 + ribbon * 1.9) * 10.0 + Math.cos(u * Math.PI * 7.0) * 3.0;
+        const curtainH = Math.pow(Math.random(), 0.72) * 20.0;
+        const y = 7.0 + Math.sin(u * Math.PI * 2.2 + ribbon) * 5.0 + curtainH;
+        const z = -34.0 + wave + (Math.random() - 0.5) * 4.0;
+        ambPos[i3] = x; ambPos[i3 + 1] = y; ambPos[i3 + 2] = z;
 
-      const pick = Math.random();
-      if (pick < 0.45) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 0.54; }
-      else if (pick < 0.75) { ambCol[i3] = 0.45; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 1.0; }
-      else { ambCol[i3] = 0.86; ambCol[i3 + 1] = 0.55; ambCol[i3 + 2] = 1.0; }
+        const hf = curtainH / 20.0;
+        const col = ribbon === 0
+          ? lerpColorRGB([0.04, 0.94, 0.74], [0.48, 0.22, 1.0], hf)
+          : (ribbon === 1
+            ? lerpColorRGB([0.08, 0.82, 1.0], [1.0, 0.30, 0.76], hf)
+            : lerpColorRGB([0.98, 0.65, 0.25], [0.35, 0.90, 1.0], hf));
+        ambCol[i3] = col[0]; ambCol[i3 + 1] = col[1]; ambCol[i3 + 2] = col[2];
+        ambSeed[i3] = u * 6.283 + ribbon * 2.1;
+        ambSeed[i3 + 1] = 1.6 + Math.random() * 2.4;
+        ambSeed[i3 + 2] = 2.0;
+      } else if (i < 17500) {
+        // 2. Festive Midnight City Skyline & Shimmering Harbor Reflection along bottom
+        const tw = towers[i % towers.length];
+        const isReflection = (i % 5 === 0);
+        const lx = (Math.random() - 0.5) * tw.w;
+        const ly = Math.random() * tw.h;
+        const baseHorizon = -20.5;
+        ambPos[i3]     = tw.x + lx;
+        ambPos[i3 + 1] = isReflection ? (baseHorizon - ly * 0.65 - 0.5) : (baseHorizon + ly);
+        ambPos[i3 + 2] = tw.z + (Math.random() - 0.5) * 0.6;
 
-      ambSeed[i3]     = Math.random() * 6.283;
-      ambSeed[i3 + 1] = isBokeh ? (2.8 + Math.random() * 5.2) : (0.7 + Math.random() * 1.4);
-      ambSeed[i3 + 2] = isBokeh ? 1.0 : 0.0; // 1 = rising soft bokeh, 0 = distant twinkling star
+        const isCrown = !isReflection && ly > tw.h * 0.93;
+        const pick = Math.random();
+        if (isCrown) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.35; ambCol[i3 + 2] = 0.55; }
+        else if (pick < 0.62) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.80; ambCol[i3 + 2] = 0.38; }
+        else if (pick < 0.86) { ambCol[i3] = 0.35; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 1.0; }
+        else { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.55; ambCol[i3 + 2] = 0.82; }
+
+        if (isReflection) {
+          ambCol[i3] *= 0.55; ambCol[i3 + 1] *= 0.55; ambCol[i3 + 2] *= 0.65;
+        }
+        ambSeed[i3] = Math.random() * 6.283;
+        ambSeed[i3 + 1] = isReflection ? (1.2 + Math.random() * 1.4) : (1.1 + Math.random() * 1.5);
+        ambSeed[i3 + 2] = 3.0;
+      } else if (i < 21000) {
+        // 3. Distant Floating Golden Sky Lanterns on Left & Right Wings
+        const L = bgLanterns[i % bgLanterns.length];
+        const h = Math.random();
+        const ang = Math.random() * Math.PI * 2;
+        const r = (0.65 + Math.sin(h * Math.PI * 0.85) * 0.55) * 1.1 * L.s;
+        ambPos[i3]     = L.x + Math.cos(ang) * r;
+        ambPos[i3 + 1] = L.y + (h - 0.5) * 2.8 * L.s;
+        ambPos[i3 + 2] = L.z + Math.sin(ang) * r;
+        const col = lerpColorRGB([1.0, 0.94, 0.56], [1.0, 0.36, 0.10], h);
+        ambCol[i3] = col[0]; ambCol[i3 + 1] = col[1]; ambCol[i3 + 2] = col[2];
+        ambSeed[i3] = (i % bgLanterns.length) * 0.43;
+        ambSeed[i3 + 1] = 1.5 + Math.random() * 1.4;
+        ambSeed[i3 + 2] = 1.0;
+      } else if (i < 24500) {
+        // 4. Foreground Rising Champagne Bokeh Orbs
+        ambPos[i3]     = (Math.random() - 0.5) * 135;
+        ambPos[i3 + 1] = (Math.random() - 0.5) * 68;
+        ambPos[i3 + 2] = -18 + Math.random() * 48;
+        const pick = Math.random();
+        if (pick < 0.48) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.86; ambCol[i3 + 2] = 0.52; }
+        else if (pick < 0.78) { ambCol[i3] = 0.35; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 1.0; }
+        else { ambCol[i3] = 0.92; ambCol[i3 + 1] = 0.48; ambCol[i3 + 2] = 1.0; }
+        ambSeed[i3] = Math.random() * 6.283;
+        ambSeed[i3 + 1] = 2.8 + Math.random() * 5.6;
+        ambSeed[i3 + 2] = 1.0;
+      } else {
+        // 5. Dense Milky-Way Cosmic Stardust across the entire sky
+        const isBand = Math.random() < 0.45;
+        const x = (Math.random() - 0.5) * 195;
+        const bandY = x * 0.28 + (Math.random() - 0.5) * 28.0;
+        ambPos[i3]     = x;
+        ambPos[i3 + 1] = isBand ? bandY : (Math.random() - 0.5) * 120;
+        ambPos[i3 + 2] = -95 + Math.random() * 105;
+        const pick = Math.random();
+        if (pick < 0.45) { ambCol[i3] = 1.0; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 0.65; }
+        else if (pick < 0.78) { ambCol[i3] = 0.52; ambCol[i3 + 1] = 0.88; ambCol[i3 + 2] = 1.0; }
+        else { ambCol[i3] = 0.88; ambCol[i3 + 1] = 0.62; ambCol[i3 + 2] = 1.0; }
+        ambSeed[i3] = Math.random() * 6.283;
+        ambSeed[i3 + 1] = 0.8 + Math.random() * 1.8;
+        ambSeed[i3 + 2] = 0.0;
+      }
     }
     ambGeo.setAttribute('position', new THREE.BufferAttribute(ambPos, 3));
     ambGeo.setAttribute('aColor', new THREE.BufferAttribute(ambCol, 3));
@@ -2436,18 +2537,33 @@
         varying float vBokeh;
         void main() {
           vec3 p = position;
-          if (aSeed.z > 0.5) {
-            // Gently ascending champagne bokeh bubbles
-            p.y = mod(p.y + uTime * (0.9 + fract(aSeed.x) * 0.9) + 28.0, 56.0) - 28.0;
-            p.x += sin(uTime * 0.55 + aSeed.x) * 1.4;
+          vBokeh = 0.0;
+          float tw = 0.5 + 0.5 * sin(uTime * (1.2 + fract(aSeed.x) * 2.5) + aSeed.x * 5.0);
+
+          if (aSeed.z > 2.5) {
+            // Skyline windows & water shimmer
+            vAlpha = 0.52 + 0.42 * tw;
+          } else if (aSeed.z > 1.5) {
+            // Drifting Northern Lights Aurora curtains
+            p.x += sin(uTime * 0.35 + aSeed.x) * 2.4;
+            p.y += cos(uTime * 0.42 + aSeed.x * 1.3) * 1.6;
+            p.z += sin(uTime * 0.28 + p.x * 0.06) * 3.0;
+            vAlpha = 0.26 + 0.22 * tw;
+          } else if (aSeed.z > 0.5) {
+            // Gently ascending bokeh & sky lanterns
+            p.y = mod(p.y + uTime * (0.75 + fract(aSeed.x) * 0.7) + 34.0, 68.0) - 34.0;
+            p.x += sin(uTime * 0.5 + aSeed.x) * 1.5;
+            vBokeh = aSeed.y > 2.6 ? 1.0 : 0.0;
+            vAlpha = vBokeh > 0.5 ? (0.20 + 0.16 * tw) : (0.65 + 0.30 * tw);
+          } else {
+            // Deep cosmic stars
+            vAlpha = 0.36 + 0.58 * tw;
           }
+
           vColor = aColor;
-          vBokeh = aSeed.z;
-          float tw = 0.45 + 0.55 * sin(uTime * (1.2 + fract(aSeed.x) * 2.5) + aSeed.x * 5.0);
-          vAlpha = aSeed.z > 0.5 ? (0.16 + 0.14 * tw) : (0.28 + 0.55 * tw);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(aSeed.y * (75.0 / max(-mv.z, 8.0)) * uPixelRatio, 1.0, 38.0);
+          gl_PointSize = clamp(aSeed.y * (78.0 / max(-mv.z, 8.0)) * uPixelRatio, 1.0, 42.0);
         }
       `,
       fragmentShader: `
@@ -3557,15 +3673,16 @@
         }
       }
 
-      // Ambient New Year fireworks cadence (extra intense during Firework Harbor scene!)
+      // Ambient New Year fireworks cadence across widescreen flanks (extra intense in Firework Harbor!)
       ambientFireworkTimer += dt;
-      const fwInterval = state.targetScene === 2 ? 0.85 : 2.35;
+      const fwInterval = state.targetScene === 2 ? 0.65 : 1.35;
       if (ambientFireworkTimer >= fwInterval) {
         ambientFireworkTimer = 0;
-        const tx = (Math.random() - 0.5) * 44;
-        const ty = 4 + Math.random() * 14;
-        const tz = -12 + Math.random() * 18;
-        launchFireworkRocket(tx * 0.65, -22, tz, tx, ty, tz, 0.85 + Math.random() * 0.45);
+        // Bias toward left & right wings on widescreen so background stays richly alive
+        const flank = Math.random() < 0.7 ? (Math.random() < 0.5 ? -1 : 1) * (16 + Math.random() * 20) : (Math.random() - 0.5) * 32;
+        const ty = 4 + Math.random() * 15;
+        const tz = -16 + Math.random() * 18;
+        launchFireworkRocket(flank * 0.7, -23, tz, flank, ty, tz, 0.85 + Math.random() * 0.45);
       }
 
       // Pointer hold charge sparks
