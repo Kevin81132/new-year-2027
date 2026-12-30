@@ -33,10 +33,13 @@ a:hover,button:hover,select:hover{background:#45364c;border-color:#ffd992}
 }
 @media(max-height:520px){header{top:6px}footer{bottom:5px;flex-direction:row}footer span{width:auto}#readout{bottom:14%}#timer{font-size:22px}#label{font-size:8px}.menu nav{bottom:5%}.menu h1{top:6%}}
 @media(max-width:540px){
- #hand-btn-label{font-size:10px}
- #readout{bottom:18%}
- .tools{max-width:275px}
- #hand-pip.visible{bottom:154px}
+ header{top:max(10px,env(safe-area-inset-top));justify-content:center}
+ #hand-btn-label{font-size:11px}
+ #readout{bottom:max(76px,11dvh)}
+ #timer{font-size:clamp(26px,7.2vw,36px)}
+ .tools{max-width:100%;justify-content:center;gap:5px}
+ a,button,select{font-size:11px;padding:0 10px;min-height:34px}
+ #hand-pip.visible{bottom:124px;right:10px;width:164px}
 }
 footer{justify-content:center}
 #readout{bottom:7%}
