@@ -14,7 +14,7 @@ let replayAt=null;
 const rotation=[0,0],cursor=[0,0,0,1.8];
 const pointers=new Map();
 let zoom=1,span=0,down,moved=false,hover=0;
-function scale(){return Math.min(innerWidth/(innerWidth<680?50:44),innerHeight/(innerWidth<680?82:63));}
+function scale(){return Math.min(innerWidth/44,innerHeight/(innerWidth<680?80:63));}
 function world(e){return [(e.clientX-innerWidth/2)/scale(),(innerHeight/2-e.clientY)/scale()];}
 function distance(){
  const [a,b]=pointers.values();
