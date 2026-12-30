@@ -3,7 +3,7 @@ const pages={"demo": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><script>const m
 let current='';
 function show(view){current=view==='demo'?'demo':'clock';frame.srcdoc=pages[current];}
 addEventListener('message',e=>{if(e.source!==frame.contentWindow||!e.data.newyear)return;const view=e.data.newyear;if(testing){location.hash=view==='ten'?'ten':view==='demo'?'demo':'clock';show(view);} });
-function due(){return Date.now()>=new Date(2026,11,30).getTime();}
+function due(){return Date.now()>=new Date(2026,11,31,12,0,0).getTime();}
 show(testing&&location.hash&&location.hash!=='#demo'?'clock':due()?'clock':'demo');
 setInterval(()=>{if(!testing&&due()&&current!=='clock')show('clock');},250);
 </script></body></html>

@@ -2,7 +2,7 @@
 (() => {
   const clockPage = location.pathname.endsWith('/countdown.html');
   function checkDate() {
-    const clockDue = Date.now() >= new Date(2026, 11, 30, 0, 0, 0).getTime();
+    const clockDue = Date.now() >= new Date(2026, 11, 31, 12, 0, 0).getTime();
     if (clockDue === clockPage) return;
     if (clockDue && window.__NY2027?.state.soundEnabled) {
       try { sessionStorage.setItem('continueSound','1'); } catch {}
