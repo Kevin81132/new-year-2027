@@ -116,34 +116,37 @@
 
       const themes = {
         idle: {
-          interval: 3600,
+          interval: 3200,
           chords: [
-            [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
+            [261.63, 329.63, 392.00, 523.25, 659.25], // Cmaj7 (warm & bright)
             [196.00, 246.94, 293.66, 392.00, 587.33], // G6
-            [220.00, 261.63, 329.63, 392.00, 659.25], // Am9
-            [164.81, 196.00, 246.94, 329.63, 493.88]  // Em7
+            [174.61, 220.00, 261.63, 349.23, 523.25], // Fmaj7
+            [196.00, 246.94, 293.66, 392.00, 659.25]  // Gadd6
           ],
-          padVol: 0.026, arpVol: 0.018, lpHz: 780, arpStep: 520
+          melody: [0, 2, 4, 3, 2, 4],
+          padVol: 0.025, arpVol: 0.020, lpHz: 1050, arpStep: 420
         },
         countdown: {
-          interval: 2000,
+          interval: 1800,
           chords: [
-            [220.00, 261.63, 329.63, 440.00, 659.25], // Am (suspense)
-            [174.61, 220.00, 261.63, 349.23, 523.25], // F
+            [174.61, 220.00, 261.63, 349.23, 523.25], // F (bright & uplifting!)
             [196.00, 246.94, 293.66, 392.00, 587.33], // G
-            [164.81, 220.00, 246.94, 329.63, 659.25]  // E7sus4 (tension!)
+            [261.63, 329.63, 392.00, 523.25, 659.25], // C
+            [196.00, 246.94, 293.66, 392.00, 783.99]  // G7sus4 (happy lift!)
           ],
-          padVol: 0.036, arpVol: 0.024, lpHz: 1150, arpStep: 250
+          melody: [1, 2, 3, 4, 3, 4],
+          padVol: 0.036, arpVol: 0.028, lpHz: 1550, arpStep: 225
         },
         midnight: {
-          interval: 2400,
+          interval: 2000,
           chords: [
-            [261.63, 329.63, 392.00, 523.25, 783.99], // C (euphoric!)
+            [261.63, 329.63, 392.00, 523.25, 783.99], // C (joyful festival!)
             [196.00, 246.94, 293.66, 392.00, 783.99], // G
             [220.00, 261.63, 329.63, 440.00, 659.25], // Am
             [174.61, 220.00, 261.63, 349.23, 698.46]  // F
           ],
-          padVol: 0.038, arpVol: 0.026, lpHz: 1450, arpStep: 300
+          melody: [2, 3, 4, 3, 4, 2],
+          padVol: 0.040, arpVol: 0.032, lpHz: 1850, arpStep: 250
         }
       };
 
@@ -155,7 +158,7 @@
         bgmStep++;
         const barSec = cfg.interval / 1000;
 
-        // Warm pad swell
+        // Bright warm pad swell
         ch.slice(0, 4).forEach((freq, idx) => {
           const osc = context.createOscillator();
           const lp = context.createBiquadFilter();
@@ -165,36 +168,47 @@
           lp.type = 'lowpass';
           lp.frequency.value = cfg.lpHz;
           g.gain.setValueAtTime(floor, now);
-          g.gain.linearRampToValueAtTime(idx === 0 ? cfg.padVol * 1.45 : cfg.padVol, now + barSec * 0.22);
+          g.gain.linearRampToValueAtTime(idx === 0 ? cfg.padVol * 1.35 : cfg.padVol, now + barSec * 0.18);
           g.gain.exponentialRampToValueAtTime(floor, now + barSec + 0.35);
           osc.connect(lp).connect(g).connect(bgmBus);
           osc.start(now);
           osc.stop(now + barSec + 0.4);
         });
 
-        // Countdown heartbeat pulse or Midnight joyful rhythm
-        if (bgmPhase === 'countdown') {
-          for (let b = 0; b < 2; b++) {
-            const bt = now + b * (barSec * 0.5);
-            tone('sine', 110, 42, bt, 0.28, 0.14, 0.01);
+        // Happy bouncy rhythm pulse for countdown & midnight
+        if (bgmPhase === 'countdown' || bgmPhase === 'midnight') {
+          const beats = bgmPhase === 'midnight' ? 4 : 2;
+          for (let b = 0; b < beats; b++) {
+            const bt = now + b * (barSec / beats);
+            tone('sine', 135, 52, bt, 0.18, 0.11, 0.008);
+            if (b % 2 === 1) {
+              texture('highpass', 5200, 3200, bt, 0.06, 0.035, 0.002, 0.9);
+            }
           }
         }
 
-        // Sparkling celesta / celebration arpeggio
-        const arp = [ch[1] * 2, ch[2] * 2, ch[3] * 2, ch[4] * 2, ch[3] * 2, ch[2] * 2];
-        arp.forEach((freq, idx) => {
-          const t = now + 0.08 + idx * (cfg.arpStep / 1000);
+        // Joyful sparkling bell melody
+        cfg.melody.forEach((noteIdx, idx) => {
+          const freq = ch[noteIdx] * 2;
+          const t = now + 0.06 + idx * (cfg.arpStep / 1000);
           if (t >= now + barSec) return;
           const osc = context.createOscillator();
+          const osc2 = context.createOscillator();
           const g = context.createGain();
           osc.type = 'sine';
+          osc2.type = 'triangle';
           osc.frequency.setValueAtTime(freq, t);
+          osc2.frequency.setValueAtTime(freq * 2, t);
           g.gain.setValueAtTime(floor, t);
-          g.gain.linearRampToValueAtTime(cfg.arpVol, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(floor, t + 1.25);
-          osc.connect(g).connect(bgmBus);
+          g.gain.linearRampToValueAtTime(cfg.arpVol, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(floor, t + 0.95);
+          osc.connect(g);
+          osc2.connect(g);
+          g.connect(bgmBus);
           osc.start(t);
-          osc.stop(t + 1.3);
+          osc2.start(t);
+          osc.stop(t + 1.0);
+          osc2.stop(t + 1.0);
         });
       };
       playBar();
@@ -293,14 +307,17 @@
     function cue(seconds) {
       if (!ready() || seconds < 1 || seconds > 10) return;
       const start = context.currentTime + 0.008;
-      const pitch=[0,125,1046,349,1550,83,988,554,659,740,293][seconds];
-      const length=seconds===1?.18:.48;
-      const voice=seconds%3===0?'sine':seconds%2?'triangle':'sine';
-      tone(voice,pitch,pitch*(seconds%2?.46:1.55),start,length,.18,.011);
-      if(seconds===4||seconds===7)texture('highpass',4200,610,start,.27,.3,.003);
-      if(seconds===8||seconds===6||seconds===9)tone('sine',pitch*1.5,pitch*2,start+.085,.43,.075,.016);
-      if([10,5,3].includes(seconds))tone('sine',118,33,start,.57,.45,.008);
-      if(seconds===1)tone('sine',144,1330,start+.56,.43,.12,.27);
+      // Joyful ascending C-major pentatonic celebration bells (10 -> 1 climbing up to Midnight!)
+      const scale = [0, 1046.50, 880.00, 783.99, 659.25, 587.33, 523.25, 440.00, 392.00, 329.63, 293.66];
+      const f = scale[seconds] || 523.25;
+      // Crisp celebratory chime + warm octave harmonic + sparkle fifth
+      tone('sine', f, f * 1.005, start, 0.52, 0.16, 0.008);
+      tone('triangle', f * 2.0, f * 2.0, start, 0.36, 0.075, 0.008);
+      tone('sine', f * 1.5, f * 1.5, start + 0.045, 0.38, 0.055, 0.012);
+      if (seconds <= 3) {
+        // Extra celebratory double-chime lift on 3, 2, 1!
+        tone('sine', f * 2.0, f * 2.0, start + 0.14, 0.42, 0.08, 0.01);
+      }
     }
 
     function launch() {
