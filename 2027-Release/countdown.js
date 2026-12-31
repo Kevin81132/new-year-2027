@@ -131,6 +131,7 @@ function tick(ms){
    field:state.hands[0].active?field(state.hands[0]):cursor,other:field(state.hands[1]),
    shock:[state.shockwaveOrigin.x,state.shockwaveOrigin.y,shockAge,Math.max(0,1-shockAge)]};
  const final=age>=-10&&age<0;
+ sound.setPhase(final?'countdown':(age>=0&&age<42?'midnight':'idle'));
  const sceneScale=Math.min(innerWidth/48,innerHeight/55);
  const lay=Math.min(1,Math.max(0,(age+11.4)/1.4));
  if(age>=-11.4&&age<0){

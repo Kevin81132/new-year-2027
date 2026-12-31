@@ -11,6 +11,7 @@
     let bgmBus;
     let bgmTimer = null;
     let bgmStep = 0;
+    let bgmPhase = 'idle';
     let requested = false;
 
     const recordings = {};
@@ -84,55 +85,128 @@
       bgmBus.connect(conv).connect(wet).connect(master);
     }
 
-    function startBGM() {
-      if (bgmTimer || !context || !bgmBus) return;
-      const chords = [
-        [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
-        [196.00, 246.94, 293.66, 392.00, 587.33], // G6
-        [220.00, 261.63, 329.63, 392.00, 659.25], // Am9
-        [164.81, 196.00, 246.94, 329.63, 493.88]  // Em7
-      ];
+    function playFanfare() {
+      if (!ready() || !bgmBus) return;
+      const now = context.currentTime;
+      // Triumphant C-major 9th New Year 2027 Fanfare!
+      const fanfare = [130.81, 261.63, 329.63, 392.00, 523.25, 587.33, 659.25, 783.99, 1046.50];
+      fanfare.forEach((freq, idx) => {
+        const osc = context.createOscillator();
+        const lp = context.createBiquadFilter();
+        const g = context.createGain();
+        osc.type = idx < 4 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.03);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1600, now);
+        lp.frequency.exponentialRampToValueAtTime(650, now + 3.2);
+        g.gain.setValueAtTime(floor, now + idx * 0.03);
+        g.gain.linearRampToValueAtTime(idx < 4 ? 0.028 : 0.022, now + idx * 0.03 + 0.08);
+        g.gain.exponentialRampToValueAtTime(floor, now + 3.4);
+        osc.connect(lp).connect(g).connect(bgmBus);
+        osc.start(now + idx * 0.03);
+        osc.stop(now + 3.5);
+      });
+    }
+
+    function startBGM(phase = bgmPhase) {
+      if (!context || !bgmBus) return;
+      stopBGM();
+      bgmPhase = phase;
+      bgmStep = 0;
+
+      const themes = {
+        idle: {
+          interval: 3600,
+          chords: [
+            [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
+            [196.00, 246.94, 293.66, 392.00, 587.33], // G6
+            [220.00, 261.63, 329.63, 392.00, 659.25], // Am9
+            [164.81, 196.00, 246.94, 329.63, 493.88]  // Em7
+          ],
+          padVol: 0.026, arpVol: 0.018, lpHz: 780, arpStep: 520
+        },
+        countdown: {
+          interval: 2000,
+          chords: [
+            [220.00, 261.63, 329.63, 440.00, 659.25], // Am (suspense)
+            [174.61, 220.00, 261.63, 349.23, 523.25], // F
+            [196.00, 246.94, 293.66, 392.00, 587.33], // G
+            [164.81, 220.00, 246.94, 329.63, 659.25]  // E7sus4 (tension!)
+          ],
+          padVol: 0.036, arpVol: 0.024, lpHz: 1150, arpStep: 250
+        },
+        midnight: {
+          interval: 2400,
+          chords: [
+            [261.63, 329.63, 392.00, 523.25, 783.99], // C (euphoric!)
+            [196.00, 246.94, 293.66, 392.00, 783.99], // G
+            [220.00, 261.63, 329.63, 440.00, 659.25], // Am
+            [174.61, 220.00, 261.63, 349.23, 698.46]  // F
+          ],
+          padVol: 0.038, arpVol: 0.026, lpHz: 1450, arpStep: 300
+        }
+      };
+
       const playBar = () => {
         if (!ready() || !bgmBus) return;
+        const cfg = themes[bgmPhase] || themes.idle;
         const now = context.currentTime;
-        const ch = chords[bgmStep % chords.length];
+        const ch = cfg.chords[bgmStep % cfg.chords.length];
         bgmStep++;
+        const barSec = cfg.interval / 1000;
 
-        // Warm low-passed pad swell
+        // Warm pad swell
         ch.slice(0, 4).forEach((freq, idx) => {
           const osc = context.createOscillator();
           const lp = context.createBiquadFilter();
           const g = context.createGain();
-          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.type = idx === 0 ? 'triangle' : (bgmPhase === 'midnight' ? 'sawtooth' : 'sine');
           osc.frequency.setValueAtTime(freq, now);
           lp.type = 'lowpass';
-          lp.frequency.value = 780;
+          lp.frequency.value = cfg.lpHz;
           g.gain.setValueAtTime(floor, now);
-          g.gain.linearRampToValueAtTime(idx === 0 ? 0.042 : 0.025, now + 0.9);
-          g.gain.exponentialRampToValueAtTime(floor, now + 3.95);
+          g.gain.linearRampToValueAtTime(idx === 0 ? cfg.padVol * 1.45 : cfg.padVol, now + barSec * 0.22);
+          g.gain.exponentialRampToValueAtTime(floor, now + barSec + 0.35);
           osc.connect(lp).connect(g).connect(bgmBus);
           osc.start(now);
-          osc.stop(now + 4.0);
+          osc.stop(now + barSec + 0.4);
         });
 
-        // Sparkling celesta arpeggio
+        // Countdown heartbeat pulse or Midnight joyful rhythm
+        if (bgmPhase === 'countdown') {
+          for (let b = 0; b < 2; b++) {
+            const bt = now + b * (barSec * 0.5);
+            tone('sine', 110, 42, bt, 0.28, 0.14, 0.01);
+          }
+        }
+
+        // Sparkling celesta / celebration arpeggio
         const arp = [ch[1] * 2, ch[2] * 2, ch[3] * 2, ch[4] * 2, ch[3] * 2, ch[2] * 2];
         arp.forEach((freq, idx) => {
-          const t = now + 0.15 + idx * 0.52;
+          const t = now + 0.08 + idx * (cfg.arpStep / 1000);
+          if (t >= now + barSec) return;
           const osc = context.createOscillator();
           const g = context.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, t);
           g.gain.setValueAtTime(floor, t);
-          g.gain.linearRampToValueAtTime(0.018, t + 0.025);
-          g.gain.exponentialRampToValueAtTime(floor, t + 1.35);
+          g.gain.linearRampToValueAtTime(cfg.arpVol, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(floor, t + 1.25);
           osc.connect(g).connect(bgmBus);
           osc.start(t);
-          osc.stop(t + 1.4);
+          osc.stop(t + 1.3);
         });
       };
       playBar();
-      bgmTimer = setInterval(playBar, 3600);
+      bgmTimer = setInterval(playBar, (themes[bgmPhase] || themes.idle).interval);
+    }
+
+    function setPhase(nextPhase) {
+      if (nextPhase === bgmPhase) return;
+      bgmPhase = nextPhase;
+      if (!ready()) return;
+      if (nextPhase === 'midnight') playFanfare();
+      startBGM(nextPhase);
     }
 
     function stopBGM() {
@@ -267,6 +341,6 @@
       if(!context)prepare();
       context.resume().catch(()=>{});
     }
-    return { toggle, cue, launch, burst, stop, unlock };
+    return { toggle, cue, launch, burst, stop, unlock, setPhase };
   };
 })();
