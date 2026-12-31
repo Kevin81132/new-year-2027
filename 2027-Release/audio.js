@@ -8,6 +8,9 @@
     let context;
     let master;
     let noise;
+    let bgmBus;
+    let bgmTimer = null;
+    let bgmStep = 0;
     let requested = false;
 
     const recordings = {};
@@ -54,6 +57,88 @@
       const samples = noise.getChannelData(0);
       for (let index = 0; index < samples.length; index++) {
         samples[index] = Math.random() * 2 - 1;
+      }
+
+      // Warm stereo hall reverb bus for ambient New Year background music
+      const sr = context.sampleRate;
+      const irLen = Math.floor(sr * 2.2);
+      const irBuf = context.createBuffer(2, irLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = irBuf.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < irLen; i++) {
+          const t = i / sr;
+          lp += 0.14 * ((Math.random() * 2 - 1) - lp);
+          d[i] = lp * Math.exp(-t * 1.9) * 0.45;
+        }
+      }
+      const conv = context.createConvolver();
+      conv.buffer = irBuf;
+      const dry = context.createGain();
+      dry.gain.value = 0.72;
+      const wet = context.createGain();
+      wet.gain.value = 0.48;
+      bgmBus = context.createGain();
+      bgmBus.gain.value = 0.85;
+      bgmBus.connect(dry).connect(master);
+      bgmBus.connect(conv).connect(wet).connect(master);
+    }
+
+    function startBGM() {
+      if (bgmTimer || !context || !bgmBus) return;
+      const chords = [
+        [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00, 587.33], // G6
+        [220.00, 261.63, 329.63, 392.00, 659.25], // Am9
+        [164.81, 196.00, 246.94, 329.63, 493.88]  // Em7
+      ];
+      const playBar = () => {
+        if (!ready() || !bgmBus) return;
+        const now = context.currentTime;
+        const ch = chords[bgmStep % chords.length];
+        bgmStep++;
+
+        // Warm low-passed pad swell
+        ch.slice(0, 4).forEach((freq, idx) => {
+          const osc = context.createOscillator();
+          const lp = context.createBiquadFilter();
+          const g = context.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          lp.type = 'lowpass';
+          lp.frequency.value = 780;
+          g.gain.setValueAtTime(floor, now);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.042 : 0.025, now + 0.9);
+          g.gain.exponentialRampToValueAtTime(floor, now + 3.95);
+          osc.connect(lp).connect(g).connect(bgmBus);
+          osc.start(now);
+          osc.stop(now + 4.0);
+        });
+
+        // Sparkling celesta arpeggio
+        const arp = [ch[1] * 2, ch[2] * 2, ch[3] * 2, ch[4] * 2, ch[3] * 2, ch[2] * 2];
+        arp.forEach((freq, idx) => {
+          const t = now + 0.15 + idx * 0.52;
+          const osc = context.createOscillator();
+          const g = context.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(floor, t);
+          g.gain.linearRampToValueAtTime(0.018, t + 0.025);
+          g.gain.exponentialRampToValueAtTime(floor, t + 1.35);
+          osc.connect(g).connect(bgmBus);
+          osc.start(t);
+          osc.stop(t + 1.4);
+        });
+      };
+      playBar();
+      bgmTimer = setInterval(playBar, 3600);
+    }
+
+    function stopBGM() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
       }
     }
 
@@ -102,6 +187,7 @@
     }
 
     function stop() {
+      stopBGM();
       if (!context) return;
       const cutoff = context.currentTime + 0.018;
       for (const voice of playing) {
@@ -123,6 +209,7 @@
       try {
         if (!context) prepare();
         if (context.state !== 'running') await context.resume();
+        if (ready()) startBGM();
       } catch {
         requested = false;
       }
